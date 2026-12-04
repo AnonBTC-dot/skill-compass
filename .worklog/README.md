@@ -93,6 +93,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D4. Quality gates run in three places: agent hooks, git hooks and CI
+
+- **When:** day 1
+- **Area:** testing, tooling
+- **Context:** the code has to be idiomatic and safe even when I don't read every line the agent writes, and the git history has to link back to this log.
+- **Options considered:** CI only; git hooks only; agent hooks + git hooks (lefthook) + GitHub Actions.
+- **Choice:** all three. Lefthook runs Prettier, ESLint and `tsc` before each commit and checks Conventional Commit headers and `Decision: Dn` trailers. GitHub Actions runs format, lint, typecheck, tests with an 80% coverage gate and build on Node 22 and 24, plus a gitleaks secret scan. Dependabot keeps dependencies current. A multi-stage Dockerfile runs it anywhere.
+- **Why:** problems surface at the cheapest point: the agent sees them on edit, I see them on commit, judges see a green badge. Trade-off: slightly slower commits.
+- **Agent's role:** the agent wrote the workflow, hooks and the commit-message checker with tests; I asked for the trailer check so the work log can't drift from the history.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
