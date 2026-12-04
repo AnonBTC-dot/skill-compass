@@ -165,6 +165,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D10. The agent can always fail: time budget, retries, circuit breaker and a deterministic twin for every feature
+
+- **When:** day 1
+- **Area:** agent setup, architecture
+- **Context:** judges score how the agent feature behaves when an LLM call fails. The agent must do real work (read a job posting, coach each step, argue about order) and never break the service.
+- **Options considered:** call the SDK directly in routes and catch errors; rely on the SDK's built-in retries; a port (`LlmClient`) with a resilience wrapper and a deterministic fallback per feature.
+- **Choice:** `ResilientLlm` wraps any `LlmClient` with one time budget for all attempts (enforced even if a client ignores its abort signal), jittered retries only for transient kinds, and a circuit breaker that counts service failures only. The Claude adapter uses structured outputs validated by zod, with `z.enum` built from the skill graph or the step ids so the model can only name things that exist, plus server-side refusal fallbacks. Every feature has a twin in `domain/coaching.ts`, and every response carries `meta.source` (`llm` or `fallback`) with a fixed reason. Prerequisite rules overrule the LLM in the order debate. A fault-injection decorator (env `LLM_FAULT` or header `x-llm-fault`, which is off in production) shows each failure live.
+- **Why:** the service stays fully usable with no key, a slow model or garbage output, and the UI can say honestly who answered. Trade-off: fallback answers are plainer than the LLM's.
+- **Agent's role:** the agent built the layers test-first with a scripted fake LLM. The `code-reviewer` subagent found that user-caused failures could open the shared breaker, that the fault header was open to anyone, that the budget relied on the adapter, and that user text could close its prompt tags. All four were fixed with tests.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

@@ -11,12 +11,19 @@ import {
 import { z } from 'zod';
 
 import { InvalidInputError, NotFoundError } from '../application/errors.js';
+import type { AgentService } from '../application/agent/agent-service.js';
+import type { ResilientLlm } from '../application/agent/resilient-llm.js';
 import type { LearnerService } from '../application/learner-service.js';
+import { agentRoutes } from './routes/agent.js';
 import { catalogRoutes } from './routes/catalog.js';
 import { learnerRoutes } from './routes/learners.js';
 
 export interface AppDependencies {
   readonly service: LearnerService;
+  readonly agent: AgentService;
+  readonly llm: ResilientLlm;
+  readonly model: string;
+  readonly allowFaultHeader: boolean;
 }
 
 /**
@@ -73,6 +80,13 @@ export async function buildApp(
 
   await app.register(catalogRoutes, { prefix: '/api', catalog: deps.service.catalog });
   await app.register(learnerRoutes, { prefix: '/api', service: deps.service });
+  await app.register(agentRoutes, {
+    prefix: '/api',
+    agent: deps.agent,
+    llm: deps.llm,
+    model: deps.model,
+    allowFaultHeader: deps.allowFaultHeader,
+  });
 
   return app;
 }
