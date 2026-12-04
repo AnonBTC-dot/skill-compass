@@ -1,0 +1,112 @@
+[
+  {
+    "id": "backend-node",
+    "title": "Backend developer (Node.js)",
+    "skills": {
+      "TypeScript": 3,
+      "Node.js": 4,
+      "Express.js": 3,
+      "REST API": 4,
+      "PostgreSQL": 3,
+      "Redis": 2,
+      "Docker": 3,
+      "Jest": 3,
+      "Git": 3,
+      "JWT": 2
+    }
+  },
+  {
+    "id": "fullstack-ts",
+    "title": "Full-stack developer (TypeScript)",
+    "skills": {
+      "HTML": 3,
+      "CSS": 3,
+      "TypeScript": 4,
+      "React.js": 4,
+      "Next.js": 3,
+      "Node.js": 3,
+      "PostgreSQL": 3,
+      "Tailwind": 2,
+      "Playwright": 2,
+      "Git": 3
+    }
+  },
+  {
+    "id": "frontend-react",
+    "title": "Frontend developer (React)",
+    "skills": {
+      "HTML": 4,
+      "CSS": 4,
+      "TypeScript": 3,
+      "React.js": 4,
+      "Vite": 2,
+      "Tailwind": 3,
+      "Jest": 3,
+      "Cypress": 2,
+      "Figma": 2,
+      "Git": 3
+    }
+  },
+  {
+    "id": "devops",
+    "title": "DevOps engineer",
+    "skills": {
+      "Linux": 4,
+      "Bash": 3,
+      "Docker": 4,
+      "Kubernetes": 3,
+      "Terraform": 3,
+      "AWS": 3,
+      "GitHub Actions": 3,
+      "Grafana": 2,
+      "Git": 3
+    }
+  },
+  {
+    "id": "ai-engineer",
+    "title": "AI engineer",
+    "skills": {
+      "Python": 4,
+      "Prompt Engineering": 3,
+      "AI Engineering": 3,
+      "OpenAI API": 3,
+      "RAG": 3,
+      "LangChain": 2,
+      "FastAPI": 3,
+      "Docker": 2,
+      "Machine Learning": 2
+    }
+  },
+  {
+    "id": "data-engineer",
+    "title": "Data engineer",
+    "skills": {
+      "Python": 4,
+      "SQL": 4,
+      "PostgreSQL": 3,
+      "Pandas": 3,
+      "Data Engineering": 3,
+      "AWS": 2,
+      "Docker": 2,
+      "Data Analytics": 2
+    }
+  },
+  {
+    "id": "mobile-flutter",
+    "title": "Mobile developer (Flutter)",
+    "skills": {
+      "Dart": 4,
+      "Flutter": 4,
+      "Firebase": 3,
+      "iOS": 2,
+      "Android": 2,
+      "REST API": 3,
+      "Git": 3
+    }
+  },
+  {
+    "id": "php-laravel",
+    "title": "Backend developer (PHP / Laravel)",
+    "skills": { "PHP": 4, "Laravel": 4, "MySQL": 3, "REST API": 3, "Docker": 2, "Git": 3 }
+  }
+]

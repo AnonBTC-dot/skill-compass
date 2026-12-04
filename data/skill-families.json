@@ -1,0 +1,16 @@
+[
+  ["JavaScript", "Python", "PHP", "Java", "C#", "Golang", "Kotlin", "Dart", "C++"],
+  ["TypeScript", "Java", "C#", "Kotlin"],
+  ["React.js", "Vue.js", "Angular", "React Native"],
+  ["Express.js", "Nest.js", "FastAPI", "Flask", "Django", "Laravel", "Spring Boot"],
+  ["PostgreSQL", "MySQL", "MSSQL", "Oracle", "SQLite"],
+  ["MongoDB", "Redis", "Firebase"],
+  ["AWS", "Azure", "Google Cloud"],
+  ["GitHub Actions", "GitLab", "Jenkins", "Azure DevOps"],
+  ["Jest", "Cypress", "Playwright", "Selenium", "Automation Testing"],
+  ["Flutter", "React Native", "iOS", "Android"],
+  ["OpenAI API", "LangChain", "RAG", "AI Engineering", "Prompt Engineering"],
+  ["Pandas", "NumPy", "Data Analytics", "Data Engineering"],
+  ["Tailwind", "Bootstrap", "CSS"],
+  ["Linux", "Bash"]
+]
