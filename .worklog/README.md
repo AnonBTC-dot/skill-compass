@@ -33,13 +33,13 @@ The first command should list the commits for that decision. The second should s
 
 ## About your build
 
-| | |
-|---|---|
-| Stack you built in | |
-| Interface (API, CLI, UI, other) | |
-| Coding agent(s) and model(s) | |
-| LLM used in the agent feature | |
-| Extensions built, if any | |
+|                                 |                                                     |
+| ------------------------------- | --------------------------------------------------- |
+| Stack you built in              | TypeScript (Node.js 22 LTS)                         |
+| Interface (API, CLI, UI, other) | REST API (OpenAPI docs) + small web UI for the demo |
+| Coding agent(s) and model(s)    | Claude Code (Claude Opus 5.5)                       |
+| LLM used in the agent feature   | Claude via the official Anthropic TypeScript SDK    |
+| Extensions built, if any        |                                                     |
 
 ## Decisions
 
@@ -57,23 +57,17 @@ Copy the block below once per decision.
 - **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
 - **Looking back:** would you decide the same way? What would you change with more time?
 
----
-
-### Example
-
-*Delete this example before you submit.*
-
-### D1. Use one shared formatter config instead of editor defaults
+### D1. Strict TypeScript toolchain on Node 22 LTS, set up before any feature code
 
 - **When:** day 1
 - **Area:** tooling
-- **Context:** files written by the agent and by me were formatted differently, which made diffs noisy.
-- **Options considered:** rely on editor defaults; add a formatter with a config file in the repo.
-- **Choice:** a formatter with a config file, run before every commit.
-- **Why:** clean diffs make the agent's changes easier to review. Trade-off: one extra setup step.
-- **Agent's role:** I asked the agent to add the config and reformat the repo, then checked that only whitespace changed.
-- **Commits:** `a1b2c3d`, `e4f5a6b`
-- **Looking back:** same choice. I'd set it up before the first commit next time.
+- **Context:** judges score how idiomatic the code is in a stack that is new to me, and most of the code will be written by an agent. I need the toolchain to catch non-idiomatic or unsafe code before I do.
+- **Options considered:** plain `tsc` + defaults; `strict` TS with ESLint recommended; `strict` plus the extra flags (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`) with typescript-eslint `strictTypeChecked`.
+- **Choice:** the strictest option, ESM (`"type": "module"`, `NodeNext`), Prettier, Vitest with a coverage gate, `tsx` for dev. TypeScript pinned to 6.0 because typescript-eslint does not support the new 7.x native compiler yet.
+- **Why:** the type checker and linter become guardrails the agent has to satisfy on every change. Trade-off: more friction when writing code, and the newest TS release is skipped for ecosystem compatibility.
+- **Agent's role:** I asked the agent to propose the config and check current package versions; I steered it away from TS 7 after it found the peer-dependency conflict.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
 
 ## Anything else
 
