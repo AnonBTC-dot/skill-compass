@@ -74,9 +74,13 @@ export function adviseStep(step: Step, path: LearningPath, graph: SkillGraph): S
   const dependents = path.steps
     .filter((s) => s.dependsOn.includes(step.skillId))
     .map((s) => s.skillName);
+  const builders =
+    dependents.length === 1
+      ? `${list(dependents)} builds`
+      : `${list(dependents) || 'later steps'} build`;
   const why =
     step.reason === 'prerequisite'
-      ? `${step.skillName} comes first because ${list(dependents) || 'later steps'} build on it.`
+      ? `${step.skillName} comes first because ${builders} on it.`
       : step.reason === 'added'
         ? `You added ${step.skillName} to your goal.`
         : `Your goal needs ${step.skillName} at level ${String(step.toLevel)}.`;

@@ -44,6 +44,17 @@ describe('analyzeGaps', () => {
     expect(react?.transfer?.discount).toBeGreaterThan(0);
   });
 
+  it('credits the parent skill most, e.g. JavaScript when learning TypeScript', () => {
+    const p = profile({
+      skills: [
+        { skillId: 7, level: 3 },
+        { skillId: 10, level: 3 },
+      ],
+    });
+    const ts = analyzeGaps(p, ctx).gaps.find((g) => g.skill.name === 'TypeScript');
+    expect(ts?.transfer).toMatchObject({ from: { name: 'JavaScript' }, discount: 0.3 });
+  });
+
   it('ignores weak prior knowledge for transfer', () => {
     const p = profile({ skills: [{ skillId: 10, level: 2 }] });
     const react = analyzeGaps(p, ctx).gaps.find((g) => g.skill.name === 'React.js');

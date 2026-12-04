@@ -30,7 +30,9 @@ describe('detectSkills', () => {
 describe('adviseStep', () => {
   it('explains prerequisites by the steps that build on them', () => {
     const js = path.steps.find((s) => s.skillName === 'JavaScript');
-    expect(js && adviseStep(js, path, graph).why).toMatch(/comes first because .*Node\.js/);
+    expect(js && adviseStep(js, path, graph).why).toMatch(
+      /comes first because .*Node\.js.* builds? on it\./,
+    );
   });
 
   it('points to transferable knowledge', () => {

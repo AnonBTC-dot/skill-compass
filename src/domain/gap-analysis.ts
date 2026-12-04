@@ -36,6 +36,8 @@ export const DEFAULT_TARGET_LEVEL: Level = 3;
 /** Parents in the skill graph are prerequisites, but only to a working level. */
 export const PREREQUISITE_LEVEL: Level = 2;
 
+/** Knowing the parent (JavaScript for TypeScript, SQL for PostgreSQL) transfers the most. */
+const PARENT_DISCOUNT = 0.5;
 const SIBLING_DISCOUNT = 0.3;
 const FAMILY_DISCOUNT = 0.4;
 const TRANSFER_MIN_LEVEL = 3;
@@ -107,7 +109,7 @@ export function analyzeGaps(profile: Profile, ctx: GapContext): GapAnalysis {
   return { gaps, alreadyCovered };
 }
 
-/** The strongest prior skill that shares a parent or a family with the target skill. */
+/** The strongest prior skill that is the target's parent, or shares a parent or a family with it. */
 export function findTransfer(
   target: Skill,
   profile: Profile,
@@ -120,7 +122,14 @@ export function findTransfer(
     if (from === undefined) continue;
     const sameFamily = ctx.families.some((f) => f.includes(target.id) && f.includes(from.id));
     const siblings = from.parentId !== null && from.parentId === target.parentId;
-    const base = sameFamily ? FAMILY_DISCOUNT : siblings ? SIBLING_DISCOUNT : 0;
+    const isParent = target.parentId === from.id;
+    const base = isParent
+      ? PARENT_DISCOUNT
+      : sameFamily
+        ? FAMILY_DISCOUNT
+        : siblings
+          ? SIBLING_DISCOUNT
+          : 0;
     if (base === 0) continue;
     const discount = round2(base * (known.level / 5) + (known.level === 5 ? 0.1 : 0));
     if (best === undefined || discount > best.discount) best = { from, discount };
