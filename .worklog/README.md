@@ -105,6 +105,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D5. Hooks degrade gracefully when Node.js is missing on the scoring machine
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** the organisers confirmed the Node.js version on the machine that evaluates agent configs is not fixed. A hook that crashes there would make my agent setup look broken.
+- **Options considered:** shell-only hooks (no Node); Node hooks called directly; Node hooks behind a POSIX `sh` wrapper that checks for Node 18+ and exits 0 if it is missing.
+- **Choice:** the wrapper (`.claude/hooks/run-node.sh`). Hooks use only Node built-ins, tolerate malformed input, and the formatter uses the local Prettier only (no network download). Only exit code 2 (block) is passed through. The service itself requires Node 22.12+, pinned in `.nvmrc` and `engines` and enforced by `engine-strict`, and the README lists it.
+- **Why:** keeps the hooks in the same language as the project while never failing the session. Trade-off: on a machine without Node the secret guard is skipped, so the `permissions.deny` rules in settings remain the backstop.
+- **Agent's role:** I passed on the organisers' answer; the agent wrote the wrapper and tests that run it with Node removed from `PATH`.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

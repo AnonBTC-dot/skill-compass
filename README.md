@@ -22,7 +22,19 @@ Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 ## Run it locally
 
-Requirements: Node.js 22.12 or newer, npm.
+### Requirements
+
+| Tool    | Version                                       | Why                                                                      |
+| ------- | --------------------------------------------- | ------------------------------------------------------------------------ |
+| Node.js | **22.12 or newer** (LTS; tested on 22 and 24) | runs the service; pinned in `.nvmrc` and `engines`, enforced by `.npmrc` |
+| npm     | 10 or newer (ships with Node.js)              | installs dependencies                                                    |
+| Docker  | optional                                      | alternative way to run it                                                |
+
+Check with `node --version`. With nvm: `nvm install && nvm use` picks the right version.
+
+The Claude Code hooks in `.claude/hooks/` are dependency-free and need only Node.js 18+. If
+Node.js is missing or too old, they skip with a message instead of failing, so the agent
+configuration works on any machine.
 
 ```bash
 git clone https://github.com/AnonBTC-dot/skill-compass.git

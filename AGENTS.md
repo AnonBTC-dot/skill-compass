@@ -30,6 +30,12 @@ stack". The brief is in `docs/CHALLENGE.md`; the architecture in `docs/ARCHITECT
 7. **Small commits, conventional messages** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`).
 8. **Log decisions.** A real design choice gets an entry `Dn` in `.worklog/README.md` in the same commit as its first code, and every commit carrying it out ends with a `Decision: Dn` trailer. Use the `log-decision` skill. Never squash, rebase or force-push.
 
+## Hooks
+
+Hooks in `.claude/hooks/` must stay dependency-free (Node.js built-ins only, Node 18+) and run
+through `run-node.sh`, which skips with exit 0 when Node.js is missing or too old. Only exit
+code 2 (block) may stop a tool call. Cover hook behaviour in `test/hooks.test.ts`.
+
 ## When unsure
 
 Prefer the simplest thing that keeps the five core capabilities working on screen: skill
