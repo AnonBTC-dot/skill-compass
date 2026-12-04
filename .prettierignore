@@ -5,3 +5,4 @@ package-lock.json
 data/skills.json
 docs/CHALLENGE.md
 docs/STACK_TIERS.md
+.claude/settings.json

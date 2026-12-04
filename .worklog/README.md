@@ -81,6 +81,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D3. Agent setup: AGENTS.md as the single source, guard-rail hooks, superpowers workflow
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** the agent writes most of the code in a stack I don't use daily. I don't want to correct the same mistake twice, and my agent configuration is part of the submission.
+- **Options considered:** a long CLAUDE.md only; copy a large public config wholesale (for example everything-claude-code); a short AGENTS.md with project rules, imported by CLAUDE.md, plus hooks and a vetted workflow plugin.
+- **Choice:** `AGENTS.md` (tool-agnostic rules) imported by `CLAUDE.md`; hooks that format every edit and block writes to secret files or key-like content; `code-reviewer` and `test-writer` subagents; a `log-decision` skill; the `obra/superpowers` plugin for brainstorm → plan → TDD → verify; a script that exports redacted session logs.
+- **Why:** rules the agent must follow live in one place, and hooks enforce what prose cannot. Superpowers is widely used and adds discipline (test-first, verification before "done") without bloating context. Trade-off: one more plugin to install.
+- **Agent's role:** the agent researched public configs and drafted these files; I chose to keep the rules short rather than import a large third-party rule set.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
