@@ -69,6 +69,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D2. Fastify + zod in a ports-and-adapters layout
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** the service needs an API judges can try, a demo UI, persistence and an LLM that may fail. Code must read as idiomatic modern Node/TypeScript.
+- **Options considered:** Express with hand-written validation; NestJS (decorators, DI container); Fastify with zod schemas and plain functions.
+- **Choice:** Fastify 5 with `fastify-type-provider-zod`: one zod schema gives runtime validation, static types and the OpenAPI docs at `/docs`. Code split into `domain` (pure), `application`, `infra`, `http`; `buildApp()` receives its dependencies.
+- **Why:** less framework magic than NestJS, which suits a five-day build and makes the domain easy to test without I/O. Trade-off: I wire dependencies by hand instead of using a DI container.
+- **Agent's role:** the agent proposed the layout and wrote the skill-graph module test-first; I asked it to validate the starter-kit JSON at load time (duplicates, dangling parents, cycles) instead of trusting it.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
