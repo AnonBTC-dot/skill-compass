@@ -1,0 +1,123 @@
+import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { z } from 'zod';
+
+import type { LearnerService } from '../../application/learner-service.js';
+import { presentGaps, presentLearner } from '../presenters.js';
+import {
+  ErrorDto,
+  GapsDto,
+  IdParams,
+  LearnerDto,
+  PathChangeDto,
+  ProfileChangesSchema,
+  ProfileInputSchema,
+  ProgressDto,
+  StepStatusSchema,
+} from '../schemas.js';
+
+export interface LearnerRoutesOptions {
+  readonly service: LearnerService;
+}
+
+export const learnerRoutes: FastifyPluginAsyncZod<LearnerRoutesOptions> = (app, { service }) => {
+  const present = (view: Parameters<typeof presentLearner>[0]) =>
+    presentLearner(view, service.catalog);
+  const errors = { 400: ErrorDto, 404: ErrorDto };
+
+  app.post(
+    '/learners',
+    {
+      schema: {
+        tags: ['profile'],
+        summary: 'Create a skill profile and get its gap analysis and learning path',
+        body: ProfileInputSchema,
+        response: { 201: LearnerDto, ...errors },
+      },
+    },
+    async (request, reply) => {
+      const view = await service.create(request.body);
+      return reply.code(201).send(present(view));
+    },
+  );
+
+  app.get(
+    '/learners',
+    { schema: { tags: ['profile'], response: { 200: z.array(LearnerDto) } } },
+    async () => (await service.list()).map(present),
+  );
+
+  app.get(
+    '/learners/:id',
+    {
+      schema: {
+        tags: ['profile'],
+        summary: 'Profile, learning path and progress',
+        params: IdParams,
+        response: { 200: LearnerDto, ...errors },
+      },
+    },
+    async (request) => present(await service.get(request.params.id)),
+  );
+
+  app.patch(
+    '/learners/:id',
+    {
+      schema: {
+        tags: ['profile'],
+        summary: 'Change skills, goal or gap overrides; the path is replanned keeping progress',
+        params: IdParams,
+        body: ProfileChangesSchema,
+        response: { 200: LearnerDto.extend({ change: PathChangeDto }), ...errors },
+      },
+    },
+    async (request) => {
+      const { change, ...view } = await service.update(request.params.id, request.body);
+      return { ...present(view), change };
+    },
+  );
+
+  app.get(
+    '/learners/:id/gaps',
+    {
+      schema: {
+        tags: ['gap analysis'],
+        summary: 'Skills missing for the goal, with prerequisites and transferable knowledge',
+        params: IdParams,
+        response: { 200: GapsDto, ...errors },
+      },
+    },
+    async (request) => presentGaps(await service.gaps(request.params.id)),
+  );
+
+  app.get(
+    '/learners/:id/progress',
+    {
+      schema: {
+        tags: ['progress'],
+        summary: 'What is done, what comes next and when the path will be finished',
+        params: IdParams,
+        response: { 200: ProgressDto, ...errors },
+      },
+    },
+    async (request) => present(await service.get(request.params.id)).progress,
+  );
+
+  app.put(
+    '/learners/:id/steps/:stepId',
+    {
+      schema: {
+        tags: ['progress'],
+        summary: 'Mark a step as todo, in progress, done or skipped',
+        params: IdParams.extend({ stepId: z.string().min(1) }),
+        body: z.object({ status: StepStatusSchema }),
+        response: { 200: LearnerDto, ...errors },
+      },
+    },
+    async (request) =>
+      present(
+        await service.setStepStatus(request.params.id, request.params.stepId, request.body.status),
+      ),
+  );
+
+  return Promise.resolve();
+};

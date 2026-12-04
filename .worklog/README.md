@@ -153,6 +153,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D9. SQLite with one validated JSON document per learner
+
+- **When:** day 1
+- **Area:** data
+- **Context:** profiles, paths and progress must survive a restart, and judges must be able to run the service with one command.
+- **Options considered:** in-memory only; PostgreSQL in Docker; SQLite through `better-sqlite3` or the experimental `node:sqlite`; normalised tables or a JSON document per learner.
+- **Choice:** `better-sqlite3`, one row per learner holding `{ profile, path }` as JSON, parsed with zod on every read, plus versioned migrations through `user_version`. The repository sits behind a `LearnerRepository` port with an in-memory version for tests.
+- **Why:** no database to install, mature and synchronous (simple code), and the document matches how the service reads data: always a whole learner. `node:sqlite` still prints experimental warnings on Node 22. Trade-off: no cross-learner queries, which the brief does not need.
+- **Agent's role:** the agent proposed the port and both implementations. The `code-reviewer` subagent found that Fastify's own 400 errors were turned into 500s and that a reorder with duplicate ids was accepted; both were fixed with regression tests before this commit.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

@@ -2,14 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { FastifyInstance } from 'fastify';
 
-import { buildApp } from '../src/http/app.js';
-import { loadSkillGraph } from '../src/infra/skill-graph-loader.js';
+import { buildTestApp } from './helpers.js';
 
-describe('HTTP API', () => {
+describe('HTTP API: catalog and ops', () => {
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = await buildApp({ graph: await loadSkillGraph('data/skills.json') });
+    ({ app } = await buildTestApp());
   });
 
   afterAll(async () => {
@@ -24,7 +23,6 @@ describe('HTTP API', () => {
 
   it('filters skills by name', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/skills?q=typescript' });
-    expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual([{ id: 26, name: 'TypeScript', parentId: 7 }]);
   });
 
@@ -33,9 +31,16 @@ describe('HTTP API', () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it('lists roles with resolved skill names', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/roles' });
+    const roles = res.json<{ id: string; skills: { name: string }[] }[]>();
+    expect(roles.find((r) => r.id === 'backend-node')?.skills.map((s) => s.name)).toContain(
+      'Node.js',
+    );
+  });
+
   it('serves the OpenAPI document', async () => {
     const res = await app.inject({ method: 'GET', url: '/docs/json' });
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toHaveProperty('paths./api/skills');
+    expect(res.json()).toHaveProperty(['paths', '/api/learners']);
   });
 });

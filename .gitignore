@@ -13,3 +13,4 @@ coverage/
 .claude/settings.local.json
 .vscode/*
 !.vscode/extensions.json
+skill-compass.db*

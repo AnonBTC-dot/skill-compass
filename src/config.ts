@@ -5,7 +5,8 @@ const EnvSchema = z.object({
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().min(0).max(65_535).default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  SKILL_GRAPH_PATH: z.string().default('data/skills.json'),
+  DATA_DIR: z.string().default('data'),
+  DATABASE_PATH: z.string().default('skill-compass.db'),
 });
 
 export type Config = z.infer<typeof EnvSchema>;

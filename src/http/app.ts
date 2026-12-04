@@ -2,6 +2,7 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import {
+  hasZodFastifySchemaValidationErrors,
   jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
@@ -9,11 +10,13 @@ import {
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
-import type { SkillGraph } from '../domain/skill-graph.js';
-import { skillRoutes } from './routes/skills.js';
+import { InvalidInputError, NotFoundError } from '../application/errors.js';
+import type { LearnerService } from '../application/learner-service.js';
+import { catalogRoutes } from './routes/catalog.js';
+import { learnerRoutes } from './routes/learners.js';
 
 export interface AppDependencies {
-  readonly graph: SkillGraph;
+  readonly service: LearnerService;
 }
 
 /**
@@ -27,6 +30,23 @@ export async function buildApp(
   const app = Fastify(options).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+
+  app.setErrorHandler((error, request, reply) => {
+    if (hasZodFastifySchemaValidationErrors(error)) {
+      return reply.code(400).send({ error: 'ValidationError', message: error.message });
+    }
+    if (error instanceof NotFoundError) {
+      return reply.code(404).send({ error: error.name, message: error.message });
+    }
+    if (error instanceof InvalidInputError) {
+      return reply.code(400).send({ error: error.name, message: error.message });
+    }
+    if (isClientError(error)) {
+      return reply.code(error.statusCode).send({ error: error.name, message: error.message });
+    }
+    request.log.error({ err: error }, 'unhandled error');
+    return reply.code(500).send({ error: 'InternalError', message: 'Something went wrong' });
+  });
 
   await app.register(swagger, {
     openapi: {
@@ -48,10 +68,22 @@ export async function buildApp(
         response: { 200: z.object({ status: z.literal('ok'), skills: z.number().int() }) },
       },
     },
-    () => ({ status: 'ok' as const, skills: deps.graph.size }),
+    () => ({ status: 'ok' as const, skills: deps.service.catalog.graph.size }),
   );
 
-  await app.register(skillRoutes, { prefix: '/api', graph: deps.graph });
+  await app.register(catalogRoutes, { prefix: '/api', catalog: deps.service.catalog });
+  await app.register(learnerRoutes, { prefix: '/api', service: deps.service });
 
   return app;
+}
+
+/** Fastify's own 4xx errors (malformed JSON, empty body, unsupported media type, body too large). */
+function isClientError(error: unknown): error is Error & { statusCode: number } {
+  return (
+    error instanceof Error &&
+    'statusCode' in error &&
+    typeof error.statusCode === 'number' &&
+    error.statusCode >= 400 &&
+    error.statusCode < 500
+  );
 }

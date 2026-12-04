@@ -1,12 +1,16 @@
+import { LearnerService } from './application/learner-service.js';
 import { loadConfig } from './config.js';
 import { buildApp } from './http/app.js';
-import { loadSkillGraph } from './infra/skill-graph-loader.js';
+import { loadCatalog } from './infra/catalog-loader.js';
+import { SqliteLearnerRepository } from './infra/db/sqlite-learner-repository.js';
 
 const config = loadConfig();
-const graph = await loadSkillGraph(config.SKILL_GRAPH_PATH);
+const catalog = await loadCatalog(config.DATA_DIR);
+const repository = new SqliteLearnerRepository(config.DATABASE_PATH);
+const service = new LearnerService({ repository, catalog });
 
 const app = await buildApp(
-  { graph },
+  { service },
   {
     logger: {
       level: config.LOG_LEVEL,
@@ -14,6 +18,10 @@ const app = await buildApp(
     },
   },
 );
+
+app.addHook('onClose', () => {
+  repository.close();
+});
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
