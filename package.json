@@ -2,7 +2,25 @@
   "name": "skill-compass",
   "version": "0.1.0",
   "description": "Turns a developer's current skills and a goal into a step-by-step learning path, with an LLM coach that degrades gracefully.",
+  "keywords": [
+    "learning-path",
+    "skills",
+    "gap-analysis",
+    "llm",
+    "agent",
+    "fastify",
+    "typescript"
+  ],
+  "homepage": "https://github.com/AnonBTC-dot/skill-compass#readme",
+  "bugs": {
+    "url": "https://github.com/AnonBTC-dot/skill-compass/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnonBTC-dot/skill-compass.git"
+  },
   "license": "MIT",
+  "author": "AnonBTC-dot",
   "private": true,
   "type": "module",
   "engines": {

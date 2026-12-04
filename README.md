@@ -1,6 +1,10 @@
 # skill-compass
 
 [![CI](https://github.com/AnonBTC-dot/skill-compass/actions/workflows/ci.yml/badge.svg)](https://github.com/AnonBTC-dot/skill-compass/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/AnonBTC-dot/skill-compass/actions/workflows/codeql.yml/badge.svg)](https://github.com/AnonBTC-dot/skill-compass/actions/workflows/codeql.yml)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white)](.nvmrc)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Tell it what you know and where you want to go. It tells you what's missing, the order to
 learn it in, how long each step takes, and keeps track as you go. An LLM coach personalises
@@ -9,6 +13,13 @@ the path, and the service keeps working when the LLM doesn't.
 Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 **Stack: TypeScript on Node.js 22 LTS** (Fastify 5, zod, Vitest).
+
+- [Core capabilities](#core-capabilities)
+- [Run it locally](#run-it-locally)
+- [Develop](#develop)
+- [How this was built with agents](#how-this-was-built-with-agents)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Core capabilities
 
@@ -82,6 +93,13 @@ Agent setup adapted from public, widely used work:
 
 The skill graph and work log template come from the Proxify starter kit (`docs/CHALLENGE.md`).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests run CI, CodeQL, dependency review and an
+automated Claude code review. Please report vulnerabilities privately as described in
+[SECURITY.md](SECURITY.md), and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Changes are
+listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 AnonBTC-dot

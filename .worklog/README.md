@@ -117,6 +117,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D6. Adopt the repository conventions of large open-source TypeScript projects
+
+- **When:** day 1
+- **Area:** tooling, project hygiene
+- **Context:** the repo is public and part of a portfolio, so a reviewer should find what they expect from a mature project: how to contribute, how to report a vulnerability, how changes are reviewed and released.
+- **Options considered:** keep only README + LICENSE; copy a large project's `.github` wholesale; adopt the common subset found in projects such as microsoft/vscode, n8n and fastify, plus GitHub's community-standards checklist and OpenSSF Scorecard practices.
+- **Choice:** the common subset: CONTRIBUTING, SECURITY (private vulnerability reporting), CODE_OF_CONDUCT (Contributor Covenant 2.1), CHANGELOG (Keep a Changelog), issue forms, PR template with a decision-log field, CODEOWNERS, `.gitattributes`. Workflows gain CodeQL, dependency review (blocks vulnerable or GPL/AGPL deps) and a Claude Code review on every PR that skips itself when no API key is set. All actions are pinned to commit SHAs with least-privilege `permissions`; Dependabot groups action updates. `main` is protected against force pushes and deletion.
+- **Why:** each file answers a question a reviewer or contributor would otherwise ask, and SHA pinning plus scoped tokens are the supply-chain baseline. Trade-off: more files to keep current for a five-day project; Dependabot handles the action pins.
+- **Agent's role:** I asked the agent to study the most-starred TypeScript repos and audit ours. It proposed the list; I asked it to also settle the open Dependabot PRs (merged the checkout bump, closed the gitleaks and TypeScript 7 ones with reasons).
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
