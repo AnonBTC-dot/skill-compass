@@ -6,30 +6,7 @@ Keep it short: a few lines per field is enough. Don't put your name or other per
 
 ## Linking decisions to your git history
 
-Every decision must be traceable in your commits. Follow these three rules:
-
-1. **Give each decision an ID**: `D1`, `D2`, `D3`, and so on, in the order you make them.
-2. **Log it when you make it.** Add the entry to this file in the same commit as the first code that carries the decision out, or in an earlier commit. Don't write the log at the end.
-3. **Tag every commit that carries the decision out** with a trailer on the last line of the commit message:
-
-   ```
-   Add retry wrapper for outbound HTTP calls
-
-   Decision: D4
-   ```
-
-   A commit that carries out more than one decision gets one trailer line per decision.
-
-Don't squash, rebase or force-push your history, because that removes the link between this log and your code.
-
-Check your links before you submit:
-
-```
-git log --grep="Decision: D4" --oneline
-git log --oneline -- .worklog/README.md
-```
-
-The first command should list the commits for that decision. The second should show this file growing over the five days, not appearing in one commit at the end.
+Each decision has an ID `Dn`, is logged in the same commit as its first code, and every commit that carries it out ends with a `Decision: Dn` trailer. History is never squashed, rebased or force-pushed. Check with `git log --grep="Decision: D4" --oneline`.
 
 ## About your build
 
@@ -43,20 +20,6 @@ The first command should list the commits for that decision. The second should s
 
 ## Decisions
 
-Copy the block below once per decision.
-
-### D1. Title of the decision
-
-- **When:** day 1, 2, 3, 4 or 5
-- **Area:** for example architecture, data, testing, tooling, interface, agent setup
-- **Context:** what problem or question you faced
-- **Options considered:** the alternatives you weighed, at least two
-- **Choice:** what you went with
-- **Why:** the reasons, including trade-offs you accepted
-- **Agent's role:** what you asked your coding agent to do here, and where you steered, corrected or overruled it
-- **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
-- **Looking back:** would you decide the same way? What would you change with more time?
-
 ### D1. Strict TypeScript toolchain on Node 22 LTS, set up before any feature code
 
 - **When:** day 1
@@ -66,7 +29,7 @@ Copy the block below once per decision.
 - **Choice:** the strictest option, ESM (`"type": "module"`, `NodeNext`), Prettier, Vitest with a coverage gate, `tsx` for dev. TypeScript pinned to 6.0 because typescript-eslint does not support the new 7.x native compiler yet.
 - **Why:** the type checker and linter become guardrails the agent has to satisfy on every change. Trade-off: more friction when writing code, and the newest TS release is skipped for ecosystem compatibility.
 - **Agent's role:** I asked the agent to propose the config and check current package versions; I steered it away from TS 7 after it found the peer-dependency conflict.
-- **Commits:** filled in as the work progresses
+- **Commits:** 3838846
 - **Looking back:** _to fill in at the end_
 
 ### D2. Fastify + zod in a ports-and-adapters layout
@@ -78,7 +41,7 @@ Copy the block below once per decision.
 - **Choice:** Fastify 5 with `fastify-type-provider-zod`: one zod schema gives runtime validation, static types and the OpenAPI docs at `/docs`. Code split into `domain` (pure), `application`, `infra`, `http`; `buildApp()` receives its dependencies.
 - **Why:** less framework magic than NestJS, which suits a five-day build and makes the domain easy to test without I/O. Trade-off: I wire dependencies by hand instead of using a DI container.
 - **Agent's role:** the agent proposed the layout and wrote the skill-graph module test-first; I asked it to validate the starter-kit JSON at load time (duplicates, dangling parents, cycles) instead of trusting it.
-- **Commits:** filled in as the work progresses
+- **Commits:** 72518a7
 - **Looking back:** _to fill in at the end_
 
 ### D3. Agent setup: AGENTS.md as the single source, guard-rail hooks, superpowers workflow
@@ -90,7 +53,7 @@ Copy the block below once per decision.
 - **Choice:** `AGENTS.md` (tool-agnostic rules) imported by `CLAUDE.md`; hooks that format every edit and block writes to secret files or key-like content; `code-reviewer` and `test-writer` subagents; a `log-decision` skill; the `obra/superpowers` plugin for brainstorm → plan → TDD → verify; a script that exports redacted session logs.
 - **Why:** rules the agent must follow live in one place, and hooks enforce what prose cannot. Superpowers is widely used and adds discipline (test-first, verification before "done") without bloating context. Trade-off: one more plugin to install.
 - **Agent's role:** the agent researched public configs and drafted these files; I chose to keep the rules short rather than import a large third-party rule set.
-- **Commits:** filled in as the work progresses
+- **Commits:** 9c55bdf
 - **Looking back:** _to fill in at the end_
 
 ### D4. Quality gates run in three places: agent hooks, git hooks and CI
@@ -102,7 +65,7 @@ Copy the block below once per decision.
 - **Choice:** all three. Lefthook runs Prettier, ESLint and `tsc` before each commit and checks Conventional Commit headers and `Decision: Dn` trailers. GitHub Actions runs format, lint, typecheck, tests with an 80% coverage gate and build on Node 22 and 24, plus a gitleaks secret scan. Dependabot keeps dependencies current. A multi-stage Dockerfile runs it anywhere.
 - **Why:** problems surface at the cheapest point: the agent sees them on edit, I see them on commit, judges see a green badge. Trade-off: slightly slower commits.
 - **Agent's role:** the agent wrote the workflow, hooks and the commit-message checker with tests; I asked for the trailer check so the work log can't drift from the history.
-- **Commits:** filled in as the work progresses
+- **Commits:** c2f46e6, 3112ec6
 - **Looking back:** _to fill in at the end_
 
 ### D5. Hooks degrade gracefully when Node.js is missing on the scoring machine
@@ -114,7 +77,7 @@ Copy the block below once per decision.
 - **Choice:** the wrapper (`.claude/hooks/run-node.sh`). Hooks use only Node built-ins, tolerate malformed input, and the formatter uses the local Prettier only (no network download). Only exit code 2 (block) is passed through. The service itself requires Node 22.12+, pinned in `.nvmrc` and `engines` and enforced by `engine-strict`, and the README lists it.
 - **Why:** keeps the hooks in the same language as the project while never failing the session. Trade-off: on a machine without Node the secret guard is skipped, so the `permissions.deny` rules in settings remain the backstop.
 - **Agent's role:** I passed on the organisers' answer; the agent wrote the wrapper and tests that run it with Node removed from `PATH`.
-- **Commits:** filled in as the work progresses
+- **Commits:** c662073
 - **Looking back:** _to fill in at the end_
 
 ### D6. Adopt the repository conventions of large open-source TypeScript projects
@@ -126,7 +89,7 @@ Copy the block below once per decision.
 - **Choice:** the common subset: CONTRIBUTING, SECURITY (private vulnerability reporting), CODE_OF_CONDUCT (Contributor Covenant 2.1), CHANGELOG (Keep a Changelog), issue forms, PR template with a decision-log field, CODEOWNERS, `.gitattributes`. Workflows gain CodeQL, dependency review (blocks vulnerable or GPL/AGPL deps) and a Claude Code review on every PR that skips itself when no API key is set. All actions are pinned to commit SHAs with least-privilege `permissions`; Dependabot groups action updates. `main` is protected against force pushes and deletion.
 - **Why:** each file answers a question a reviewer or contributor would otherwise ask, and SHA pinning plus scoped tokens are the supply-chain baseline. Trade-off: more files to keep current for a five-day project; Dependabot handles the action pins.
 - **Agent's role:** I asked the agent to study the most-starred TypeScript repos and audit ours. It proposed the list; I asked it to also settle the open Dependabot PRs (merged the checkout bump, closed the gitleaks and TypeScript 7 ones with reasons).
-- **Commits:** filled in as the work progresses
+- **Commits:** bfe2fb4
 - **Looking back:** _to fill in at the end_
 
 ### D7. Take feature ideas from similar projects, write all code ourselves
@@ -138,7 +101,7 @@ Copy the block below once per decision.
 - **Choice:** ideas only, listed with their source in `docs/FEATURES.md`. We added what the brief suggests and none of them do: credit for transferable skills, an agent that debates step order, a standup-sized mode, and a visible LLM fallback.
 - **Why:** it keeps the code ours and idiomatic and respects licences, and the feature set still comes from proven products. Trade-off: more to build in five days.
 - **Agent's role:** the agent searched GitHub by stars and read the licences. I made the call to re-implement and not reuse code.
-- **Commits:** filled in as the work progresses
+- **Commits:** 28f64a8
 - **Looking back:** _to fill in at the end_
 
 ### D8. A transparent, deterministic planning model under the LLM
@@ -150,7 +113,7 @@ Copy the block below once per decision.
 - **Choice:** a pure planner in `src/domain/`. Graph parents are prerequisites at level 2. Roles in `data/roles.json` set target levels. Hours per level are 4, 8, 14, 24 and 40, discounted by transferable skills (same parent or family in `data/skill-families.json`) and by years of experience. Paths are ordered topologically. Progress keeps step status across replans.
 - **Why:** reproducible results, unit tests without mocks, and a fallback that is always there. Trade-off: the hour table is a heuristic, which is why the agent explains and adjusts it instead of replacing it.
 - **Agent's role:** the agent wrote the modules test-first. I chose the numbers to stay conservative and asked that finished work never be lost on replanning.
-- **Commits:** filled in as the work progresses
+- **Commits:** 728e4ac, 7079bbb
 - **Looking back:** _to fill in at the end_
 
 ### D9. SQLite with one validated JSON document per learner
@@ -162,7 +125,7 @@ Copy the block below once per decision.
 - **Choice:** `better-sqlite3`, one row per learner holding `{ profile, path }` as JSON, parsed with zod on every read, plus versioned migrations through `user_version`. The repository sits behind a `LearnerRepository` port with an in-memory version for tests.
 - **Why:** no database to install, mature and synchronous (simple code), and the document matches how the service reads data: always a whole learner. `node:sqlite` still prints experimental warnings on Node 22. Trade-off: no cross-learner queries, which the brief does not need.
 - **Agent's role:** the agent proposed the port and both implementations. The `code-reviewer` subagent found that Fastify's own 400 errors were turned into 500s and that a reorder with duplicate ids was accepted; both were fixed with regression tests before this commit.
-- **Commits:** filled in as the work progresses
+- **Commits:** f3d4811
 - **Looking back:** _to fill in at the end_
 
 ### D10. The agent can always fail: time budget, retries, circuit breaker and a deterministic twin for every feature
@@ -174,7 +137,19 @@ Copy the block below once per decision.
 - **Choice:** `ResilientLlm` wraps any `LlmClient` with one time budget for all attempts (enforced even if a client ignores its abort signal), jittered retries only for transient kinds, and a circuit breaker that counts service failures only. The Claude adapter uses structured outputs validated by zod, with `z.enum` built from the skill graph or the step ids so the model can only name things that exist, plus server-side refusal fallbacks. Every feature has a twin in `domain/coaching.ts`, and every response carries `meta.source` (`llm` or `fallback`) with a fixed reason. Prerequisite rules overrule the LLM in the order debate. A fault-injection decorator (env `LLM_FAULT` or header `x-llm-fault`, which is off in production) shows each failure live.
 - **Why:** the service stays fully usable with no key, a slow model or garbage output, and the UI can say honestly who answered. Trade-off: fallback answers are plainer than the LLM's.
 - **Agent's role:** the agent built the layers test-first with a scripted fake LLM. The `code-reviewer` subagent found that user-caused failures could open the shared breaker, that the fault header was open to anyone, that the budget relied on the adapter, and that user text could close its prompt tags. All four were fixed with tests.
-- **Commits:** filled in as the work progresses
+- **Commits:** d24c650
+- **Looking back:** _to fill in at the end_
+
+### D11. A no-build web UI served by the same process
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** the demo video must show all five capabilities in under three minutes, and judges may run it locally with one command.
+- **Options considered:** Swagger UI only; a React/Vite front end; plain HTML, CSS and `// @ts-check` JavaScript served by `@fastify/static`.
+- **Choice:** one static page in `public/` with numbered sections (profile, gaps, path, progress, agent), a learner switcher, an LLM fault selector and a banner that says whether Claude or the fallback answered.
+- **Why:** no second toolchain, no build step and nothing extra to review; the API stays the product and the page is a thin client. Trade-off: no component tests for the page, so it is verified end to end in a headless browser instead.
+- **Agent's role:** the agent wrote the page and drove it in a headless browser. That run showed a planning bug: a JavaScript developer got no discount for TypeScript, its child skill. The fix (parent transfer) went in under D8. The `code-reviewer` subagent found four UI error-handling bugs, fixed before the commit.
+- **Commits:** see `git log --grep="Decision: D11"`
 - **Looking back:** _to fill in at the end_
 
 ## Anything else

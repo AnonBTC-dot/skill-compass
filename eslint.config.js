@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/', 'coverage/', 'node_modules/', 'src/web/public/', '.claude/', 'agent-logs/'],
+    ignores: ['public/', 'dist/', 'coverage/', 'node_modules/', '.claude/', 'agent-logs/'],
   },
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,

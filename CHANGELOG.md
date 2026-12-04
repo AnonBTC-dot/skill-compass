@@ -13,3 +13,9 @@ All notable changes to this project are documented here. The format follows
 - Agent configuration: `AGENTS.md`, `CLAUDE.md`, hooks, subagents, commands and skills.
 - CI on Node 22 and 24, gitleaks secret scan, CodeQL, dependency review, Claude code review.
 - Community files: contributing guide, security policy, code of conduct, issue and PR templates.
+- Skill profile, gap analysis with prerequisites and skill transfer, learning path with hour
+  estimates, progress check with replanning (D8).
+- SQLite persistence and the learner REST API (D9).
+- Claude agent: goal from a job posting, step coach and order debate, each with a
+  deterministic fallback, time budget, retries, circuit breaker and fault injection (D10).
+- Web UI at `/` that shows all five capabilities and the LLM failure switch (D11).

@@ -23,13 +23,25 @@ Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 ## Core capabilities
 
-| Capability                                                   | Status  |
-| ------------------------------------------------------------ | ------- |
-| Skill profile: skills, levels, experience and goal           | planned |
-| Gap analysis from the skill graph (`data/skills.json`)       | planned |
-| Learning path with time estimates                            | planned |
-| Progress check: done, next, replanning when the path changes | planned |
-| Agent feature: LLM coach with deterministic fallback         | planned |
+| Capability                                                                  | Where                                                              |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Skill profile**: skills with levels 1–5, years of experience, daily time  | `POST /api/learners`, section 1 of the UI                          |
+| **Gap analysis** from `data/skills.json`, with prerequisites and transfer   | `GET /api/learners/:id/gaps`; add or remove skills with `PATCH`    |
+| **Learning path** in dependency order with hours per step                   | returned with every learner, section 3                             |
+| **Progress check**: done, next step, ETA, replanning that keeps your status | `GET /api/learners/:id/progress`, `PUT …/steps/:stepId`            |
+| **Agent** (Claude): job posting to goal, step coach, argue about the order  | `/api/agent/goal-from-text`, `/api/learners/:id/coach`, `…/debate` |
+
+The agent never breaks the service. Every agent call has a deterministic fallback, a single
+time budget, retries for transient errors and a circuit breaker, and every response says who
+answered in `meta.source` (`llm` or `fallback`) and why. No API key? Everything still works,
+and the UI says the built-in planner answered.
+
+### Try the failure modes
+
+Pick a failure in the **LLM** selector at the top of the UI (or send the header
+`x-llm-fault: timeout | error | invalid | refusal | slow`) and ask the coach again. The answer
+still arrives, with a banner naming the failure. `LLM_FAULT` does the same for every call.
+For a snappy demo of `timeout`, start with `LLM_TIMEOUT_MS=3000`.
 
 ## Run it locally
 
@@ -55,7 +67,8 @@ cp .env.example .env     # optional: add ANTHROPIC_API_KEY for the agent feature
 npm run dev
 ```
 
-Open http://127.0.0.1:3000/docs for the interactive API docs.
+Open http://127.0.0.1:3000 for the web UI and http://127.0.0.1:3000/docs for the interactive
+API docs. For a production build: `npm run build && npm start`.
 
 With Docker:
 

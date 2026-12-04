@@ -39,6 +39,15 @@ describe('HTTP API: catalog and ops', () => {
     );
   });
 
+  it('serves the web UI and its script at the root', async () => {
+    const page = await app.inject({ method: 'GET', url: '/' });
+    expect(page.statusCode).toBe(200);
+    expect(page.headers['content-type']).toMatch(/text\/html/);
+    expect(page.body).toContain('skill-compass');
+    const script = await app.inject({ method: 'GET', url: '/app.js' });
+    expect(script.statusCode).toBe(200);
+  });
+
   it('serves the OpenAPI document', async () => {
     const res = await app.inject({ method: 'GET', url: '/docs/json' });
     expect(res.json()).toHaveProperty(['paths', '/api/learners']);
