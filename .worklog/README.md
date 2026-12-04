@@ -129,6 +129,30 @@ Copy the block below once per decision.
 - **Commits:** filled in as the work progresses
 - **Looking back:** _to fill in at the end_
 
+### D7. Take feature ideas from similar projects, write all code ourselves
+
+- **When:** day 1
+- **Area:** product
+- **Context:** I wanted the best features from existing learning-path tools. The most-starred one (roadmap.sh, ~373k stars) is licensed for personal use only, and the rules allow public libraries and templates, not someone else's app.
+- **Options considered:** fork roadmap.sh (licence forbids it); start from a small MIT app such as ai-roadmap-generator (JavaScript/Next, and judges would see code that isn't ours); study several projects and re-implement their ideas.
+- **Choice:** ideas only, listed with their source in `docs/FEATURES.md`. We added what the brief suggests and none of them do: credit for transferable skills, an agent that debates step order, a standup-sized mode, and a visible LLM fallback.
+- **Why:** it keeps the code ours and idiomatic and respects licences, and the feature set still comes from proven products. Trade-off: more to build in five days.
+- **Agent's role:** the agent searched GitHub by stars and read the licences. I made the call to re-implement and not reuse code.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
+### D8. A transparent, deterministic planning model under the LLM
+
+- **When:** day 1
+- **Area:** architecture, data
+- **Context:** gap analysis and the path must be correct and testable, and must keep working when the LLM is down.
+- **Options considered:** let the LLM produce the whole plan; a deterministic planner that the LLM can only explain and reorder.
+- **Choice:** a pure planner in `src/domain/`. Graph parents are prerequisites at level 2. Roles in `data/roles.json` set target levels. Hours per level are 4, 8, 14, 24 and 40, discounted by transferable skills (same parent or family in `data/skill-families.json`) and by years of experience. Paths are ordered topologically. Progress keeps step status across replans.
+- **Why:** reproducible results, unit tests without mocks, and a fallback that is always there. Trade-off: the hour table is a heuristic, which is why the agent explains and adjusts it instead of replacing it.
+- **Agent's role:** the agent wrote the modules test-first. I chose the numbers to stay conservative and asked that finished work never be lost on replanning.
+- **Commits:** filled in as the work progresses
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
