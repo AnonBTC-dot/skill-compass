@@ -2,6 +2,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
 import type { LearnerService } from '../../application/learner-service.js';
+import { planToICalendar, planToMarkdown } from '../../domain/export.js';
 import { presentGaps, presentLearner } from '../presenters.js';
 import {
   ErrorDto,
@@ -101,6 +102,62 @@ export const learnerRoutes: FastifyPluginAsyncZod<LearnerRoutesOptions> = (app, 
       },
     },
     async (request) => present(await service.get(request.params.id)).progress,
+  );
+
+  app.get(
+    '/learners/:id/export.md',
+    {
+      schema: {
+        tags: ['progress'],
+        summary: 'The path as a Markdown checklist with topics, docs and projects',
+        params: IdParams,
+        produces: ['text/markdown'],
+      },
+    },
+    async (request, reply) => {
+      const input = await service.exportInput(request.params.id);
+      return reply
+        .type('text/markdown; charset=utf-8')
+        .header('content-disposition', 'attachment; filename="learning-path.md"')
+        .send(planToMarkdown(input, new Date().toISOString().slice(0, 10)));
+    },
+  );
+
+  app.get(
+    '/learners/:id/export.ics',
+    {
+      schema: {
+        tags: ['progress'],
+        summary: 'Open steps as daily study blocks for any calendar app (iCalendar)',
+        params: IdParams,
+        querystring: z.object({
+          start: z.iso.date().exactOptional().describe('First study day, default tomorrow'),
+          time: z
+            .string()
+            .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+            .default('19:00')
+            .describe('Daily start time on your own calendar, HH:MM'),
+        }),
+        produces: ['text/calendar'],
+      },
+    },
+    async (request, reply) => {
+      const input = await service.exportInput(request.params.id);
+      const now = new Date();
+      const day =
+        request.query.start ?? new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10);
+      const [year = 0, month = 0, date = 0] = day.split('-').map(Number);
+      const [hour = 0, minute = 0] = request.query.time.split(':').map(Number);
+      const ics = planToICalendar(input, {
+        start: { year, month, day: date, hour, minute },
+        stamp: now,
+        uidPrefix: request.params.id,
+      });
+      return reply
+        .type('text/calendar; charset=utf-8')
+        .header('content-disposition', 'attachment; filename="learning-path.ics"')
+        .send(ics);
+    },
   );
 
   app.put(

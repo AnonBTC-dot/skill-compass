@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import type { ExportInput } from '../domain/export.js';
 import { analyzeGaps, type GapAnalysis } from '../domain/gap-analysis.js';
 import { buildLearningPath, type LearningPath, type StepStatus } from '../domain/learning-path.js';
 import {
@@ -178,6 +179,35 @@ export class LearnerService {
       plan.topics.some((t) => t.title === topic) || (!done && step.topicsDone?.includes(topic));
     if (known !== true) throw new InvalidInputError(`"${topic}" is not a topic of this step`);
     return this.#store(record.profile, setTopicDone(record.path, stepId, topic, done));
+  }
+
+  /** Everything the Markdown and calendar exports need, in one read. */
+  async exportInput(id: string): Promise<ExportInput> {
+    const { profile, path } = await this.#load(id);
+    const { graph, guides, roles } = this.#catalog;
+    const names = (ids: readonly SkillId[]): string =>
+      ids.map((s) => graph.get(s)?.name ?? `#${String(s)}`).join(', ');
+    const goal =
+      profile.goal.kind === 'role'
+        ? (roles.get(profile.goal.roleId)?.title ?? profile.goal.roleId)
+        : profile.goal.kind === 'stack'
+          ? names(profile.goal.skillIds)
+          : names(profile.goal.skillIds) || profile.goal.description.slice(0, 60);
+    const progress = summarize(path, profile.minutesPerDay);
+    return {
+      name: profile.name,
+      goal,
+      minutesPerDay: profile.minutesPerDay,
+      progress: {
+        percent: progress.percent,
+        hoursRemaining: progress.hoursRemaining,
+        etaDays: progress.etaDays,
+      },
+      items: path.steps.map((step) => ({
+        step,
+        plan: studyPlan(step, guides.get(step.skillId), graph),
+      })),
+    };
   }
 
   /** Replaces the order of steps, e.g. after the agent and the user agree on a new order. */

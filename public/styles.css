@@ -1128,6 +1128,15 @@ textarea {
   font-size: 1.05rem;
   max-width: 70ch;
 }
+.exports {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.exports a {
+  text-decoration: none;
+}
+
 /* Quiz */
 .quiz {
   margin-top: 18px;

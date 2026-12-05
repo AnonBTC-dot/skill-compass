@@ -269,6 +269,13 @@ async function showLearner(learner, change) {
     $('#chat-log').replaceChildren();
   }
   renderChatSuggestions(learner);
+  const base = `/api/learners/${encodeURIComponent(learner.id)}`;
+  $('#export-md').setAttribute('href', `${base}/export.md`);
+  // "Tomorrow" on the learner's own clock, not the server's.
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const start = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+  $('#export-ics').setAttribute('href', `${base}/export.ics?start=${start}&time=19:00`);
 }
 
 function renderGaps(analysis) {

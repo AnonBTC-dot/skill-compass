@@ -27,3 +27,7 @@ All notable changes to this project are documented here. The format follows
   `GET /api/agent/calls`, plus a `chaos` fault mode that fails 40% of attempts (D14).
 - Coach chat with guarded tools: report progress or ask for changes in plain words; every tool
   call is checked against the plan's rules before it runs (D14).
+- Step quiz: the agent writes three questions on a step's topics, the server keeps the answers,
+  and passing marks the step done (D14).
+- Exports: the path as a Markdown checklist, and open steps as daily study blocks in an
+  iCalendar file for any calendar app (D14).
