@@ -16,7 +16,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 | Interface (API, CLI, UI, other) | REST API (OpenAPI docs) + small web UI for the demo |
 | Coding agent(s) and model(s)    | Claude Code (Claude Opus 5.5)                       |
 | LLM used in the agent feature   | Claude via the official Anthropic TypeScript SDK    |
-| Extensions built, if any        |                                                     |
+| Extensions built, if any        | What to study per step (D12)                        |
 
 ## Decisions
 
@@ -150,6 +150,18 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** no second toolchain, no build step and nothing extra to review; the API stays the product and the page is a thin client. Trade-off: no component tests for the page, so it is verified end to end in a headless browser instead.
 - **Agent's role:** the agent wrote the page and drove it in a headless browser. That run showed a planning bug: a JavaScript developer got no discount for TypeScript, its child skill. The fix (parent transfer) went in under D8. The `code-reviewer` subagent found four UI error-handling bugs, fixed before the commit.
 - **Commits:** see `git log --grep="Decision: D11"`
+- **Looking back:** _to fill in at the end_
+
+### D12. Curated study topics per skill, personalised by the agent
+
+- **When:** day 2
+- **Area:** data, agent setup, interface
+- **Context:** testing the UI, the user asked whether a step tells you what to study or only tracks progress. It only tracked progress, which makes the path hard to act on.
+- **Options considered:** let the LLM write the syllabus and links; link out to a third-party roadmap; a curated guide per skill (official docs link plus eight topics, basic to advanced) that the LLM annotates.
+- **Choice:** `data/study-guides.json` covers all 100 skills, validated against the graph at startup. Eight topics spread over levels 1–5, so a step shows only the topics between its current and target level. The agent may only pick topic titles from that list (`z.enum`), adding an intro, a tip per topic and a project; links never come from the LLM. Ticked topics are stored on the step and survive replanning.
+- **Why:** the checklist stays stable and testable, there are no made-up links, and the agent still personalises the content. If the LLM fails, the plan still works. Trade-off: the 100 guides are hand-written and will need upkeep.
+- **Agent's role:** the agent wrote the guides and the feature test-first. While adding it, a test showed the coach reported `invalid_output` instead of `not_needed` when every step was done; fixed here.
+- **Commits:** see `git log --grep="Decision: D12"`
 - **Looking back:** _to fill in at the end_
 
 ## Anything else

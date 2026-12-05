@@ -7,6 +7,7 @@ import {
   type StepAdvice,
 } from '../../domain/coaching.js';
 import type { Level } from '../../domain/profile.js';
+import type { StudyPlan, StudyTopic } from '../../domain/study.js';
 import { InvalidInputError } from '../errors.js';
 import type { LearnerService, LearnerView } from '../learner-service.js';
 import type { FaultMode } from './llm.js';
@@ -27,6 +28,14 @@ export interface Coaching {
   readonly overview: string;
   readonly steps: readonly StepAdvice[];
   readonly orderConcerns: readonly string[];
+}
+
+export interface StudyGuidance {
+  /** Two or three sentences on how to approach this step. */
+  readonly intro: string;
+  readonly plan: StudyPlan & {
+    readonly topics: readonly (StudyTopic & { readonly tip?: string })[];
+  };
 }
 
 export interface DebateInput {
@@ -121,8 +130,8 @@ export class AgentService {
         value: fallback(),
         meta: {
           source: 'fallback',
-          reason: 'invalid_output',
-          detail: 'Nothing left to coach',
+          reason: 'not_needed',
+          detail: 'Every step is finished, so there is nothing left to coach.',
           attempts: 0,
           latencyMs: 0,
         },
@@ -164,6 +173,90 @@ export class AgentService {
     const byId = new Map(outcome.value.steps.map((s) => [s.stepId, s]));
     const steps = open.map((s) => byId.get(s.id) ?? adviseStep(s, view.path, graph));
     return { ...outcome, value: { ...outcome.value, steps } };
+  }
+
+  /**
+   * What to study for one step. The topics and docs link always come from the curated guide,
+   * so the checklist stays stable; the LLM adds an intro, a tip per topic and a project
+   * tailored to what the learner already knows.
+   */
+  async study(
+    learnerId: string,
+    stepId: string,
+    fault?: FaultMode,
+  ): Promise<AgentOutcome<StudyGuidance>> {
+    const plan = await this.#learners.studyPlan(learnerId, stepId);
+    const view = await this.#learners.get(learnerId);
+    const step = view.path.steps.find((s) => s.id === stepId);
+    const advice = step && adviseStep(step, view.path, this.#learners.catalog.graph);
+    const fallback = (): {
+      intro: string;
+      topics: readonly TopicTip[];
+      project: string;
+    } => ({
+      intro: advice ? `${advice.why} ${advice.useWhatYouKnow}` : '',
+      topics: [],
+      project: plan.project,
+    });
+    const [first, ...rest] = plan.topics.map((t) => t.title);
+    if (first === undefined) {
+      return {
+        value: { intro: fallback().intro, plan },
+        meta: {
+          source: 'fallback',
+          reason: 'not_needed',
+          detail: 'This step has no topics to study.',
+          attempts: 0,
+          latencyMs: 0,
+        },
+      };
+    }
+
+    const schema = z.object({
+      intro: z.string().describe('Two or three sentences: how this learner should approach it'),
+      topics: z.array(
+        z.object({
+          topic: z.enum([first, ...rest]),
+          tip: z.string().min(1).describe('One concrete tip, linked to what they already know'),
+        }),
+      ),
+      project: z.string().min(1).describe('One small project that proves the target level'),
+    });
+    const outcome = await this.#llm.run(
+      {
+        task: 'study',
+        system: SYSTEM,
+        prompt: `${describeLearner(view, this.#learners)}
+
+The learner is studying "${plan.skillName}" from level ${String(plan.fromLevel)} to ${String(plan.toLevel)}. Topics to cover, in order:
+${plan.topics.map((t) => `- ${t.title}`).join('\n')}
+
+Write a short intro, one tip per topic and one project. Relate everything to skills they already know.`,
+        schema,
+        maxTokens: 4000,
+      },
+      fallback,
+      {
+        ...(fault && { fault }),
+        accept: (v) =>
+          v.intro.trim() === '' || v.project.trim() === '' ? 'Empty intro or project' : undefined,
+      },
+    );
+    const tips = new Map(outcome.value.topics.map((t) => [t.topic, t.tip]));
+    return {
+      ...outcome,
+      value: {
+        intro: outcome.value.intro,
+        plan: {
+          ...plan,
+          project: outcome.value.project,
+          topics: plan.topics.map((t) => {
+            const tip = tips.get(t.title);
+            return tip === undefined ? t : { ...t, tip };
+          }),
+        },
+      },
+    };
   }
 
   /**
@@ -224,6 +317,11 @@ export class AgentService {
     }
     return { ...outcome, value: { verdict, reply, applied, guardrail } };
   }
+}
+
+interface TopicTip {
+  readonly topic: string;
+  readonly tip: string;
 }
 
 function describeLearner(view: LearnerView, learners: LearnerService): string {

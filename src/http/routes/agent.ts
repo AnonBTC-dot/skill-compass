@@ -121,6 +121,45 @@ export const agentRoutes: FastifyPluginAsyncZod<AgentRoutesOptions> = (
   );
 
   app.post(
+    '/learners/:id/steps/:stepId/study',
+    {
+      schema: {
+        tags: ['agent'],
+        summary: 'What to study for a step: topics, docs link, tips and a project',
+        headers: FaultHeader,
+        params: IdParams.extend({ stepId: z.string().min(1) }),
+        response: {
+          200: withMeta(
+            z.object({
+              intro: z.string(),
+              plan: z.object({
+                stepId: z.string(),
+                skillName: z.string(),
+                fromLevel: z.number(),
+                toLevel: z.number(),
+                docsUrl: z.string().exactOptional(),
+                topics: z
+                  .array(
+                    z.object({
+                      title: z.string(),
+                      level: z.number(),
+                      done: z.boolean(),
+                      tip: z.string().exactOptional(),
+                    }),
+                  )
+                  .readonly(),
+                project: z.string(),
+              }),
+            }),
+          ),
+          ...errors,
+        },
+      },
+    },
+    (request) => agent.study(request.params.id, request.params.stepId, fault(request.headers)),
+  );
+
+  app.post(
     '/learners/:id/debate',
     {
       schema: {

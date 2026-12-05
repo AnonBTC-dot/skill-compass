@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { analyzeGaps, type GapAnalysis, type GapContext } from '../domain/gap-analysis.js';
+import { analyzeGaps, type GapAnalysis } from '../domain/gap-analysis.js';
 import { buildLearningPath, type LearningPath, type StepStatus } from '../domain/learning-path.js';
 import {
   NO_OVERRIDES,
@@ -13,11 +13,14 @@ import {
 import {
   replan,
   setStepStatus,
+  setTopicDone,
   StepNotFoundError,
   summarize,
   type ProgressSummary,
 } from '../domain/progress.js';
 import type { SkillId } from '../domain/skill-graph.js';
+import { studyPlan, type StudyPlan } from '../domain/study.js';
+import type { Catalog } from './catalog.js';
 import { InvalidInputError, NotFoundError } from './errors.js';
 import type { LearnerRecord, LearnerRepository } from './ports.js';
 
@@ -67,7 +70,7 @@ export interface PathChange {
 
 export interface LearnerServiceDeps {
   readonly repository: LearnerRepository;
-  readonly catalog: GapContext;
+  readonly catalog: Catalog;
   readonly now?: () => Date;
   readonly newId?: () => string;
 }
@@ -77,7 +80,7 @@ const DEFAULT_MINUTES_PER_DAY = 30;
 /** Use cases for the five core capabilities, on top of the pure domain. */
 export class LearnerService {
   readonly #repo: LearnerRepository;
-  readonly #catalog: GapContext;
+  readonly #catalog: Catalog;
   readonly #now: () => Date;
   readonly #newId: () => string;
 
@@ -88,7 +91,7 @@ export class LearnerService {
     this.#newId = deps.newId ?? randomUUID;
   }
 
-  get catalog(): GapContext {
+  get catalog(): Catalog {
     return this.#catalog;
   }
 
@@ -149,6 +152,32 @@ export class LearnerService {
       if (error instanceof StepNotFoundError) throw new NotFoundError(error.message);
       throw error;
     }
+  }
+
+  /** What to study for one step: topics for its level range, docs link and a project. */
+  async studyPlan(id: string, stepId: string): Promise<StudyPlan> {
+    const record = await this.#load(id);
+    const step = record.path.steps.find((s) => s.id === stepId);
+    if (step === undefined) throw new NotFoundError(`Step "${stepId}" not found`);
+    return studyPlan(step, this.#catalog.guides.get(step.skillId), this.#catalog.graph);
+  }
+
+  /** Ticks or unticks one of the step's study topics. */
+  async setTopicDone(
+    id: string,
+    stepId: string,
+    topic: string,
+    done: boolean,
+  ): Promise<LearnerView> {
+    const record = await this.#load(id);
+    const step = record.path.steps.find((s) => s.id === stepId);
+    if (step === undefined) throw new NotFoundError(`Step "${stepId}" not found`);
+    const plan = studyPlan(step, this.#catalog.guides.get(step.skillId), this.#catalog.graph);
+    // Unticking is always allowed, so topics left over from an earlier level range can be cleared.
+    const known =
+      plan.topics.some((t) => t.title === topic) || (!done && step.topicsDone?.includes(topic));
+    if (known !== true) throw new InvalidInputError(`"${topic}" is not a topic of this step`);
+    return this.#store(record.profile, setTopicDone(record.path, stepId, topic, done));
   }
 
   /** Replaces the order of steps, e.g. after the agent and the user agree on a new order. */

@@ -4,7 +4,7 @@ import { ResilientLlm, type Logger } from './application/agent/resilient-llm.js'
 import type { LearnerRepository } from './application/ports.js';
 import { LearnerService } from './application/learner-service.js';
 import type { Config } from './config.js';
-import type { GapContext } from './domain/gap-analysis.js';
+import type { Catalog } from './application/catalog.js';
 import type { AppDependencies } from './http/app.js';
 import { AnthropicLlmClient } from './infra/llm/anthropic-llm-client.js';
 import { FaultInjectingLlmClient } from './infra/llm/fault-injecting-llm-client.js';
@@ -21,7 +21,7 @@ export function compose(
     | 'LLM_FAULT'
     | 'ALLOW_FAULT_HEADER'
   >,
-  catalog: GapContext,
+  catalog: Catalog,
   repository: LearnerRepository,
   log?: Logger,
 ): AppDependencies {

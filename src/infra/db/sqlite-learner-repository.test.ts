@@ -32,6 +32,7 @@ const record = (id: string, updatedAt: string): LearnerRecord => ({
         dependsOn: [],
         transferFrom: 'JavaScript',
         status: 'in_progress',
+        topicsDone: ['Generics'],
       },
     ],
   },

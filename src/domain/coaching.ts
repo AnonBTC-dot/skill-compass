@@ -98,7 +98,8 @@ export function adviseStep(step: Step, path: LearningPath, graph: SkillGraph): S
   };
 }
 
-function practiceTask(step: Step, graph: SkillGraph): string {
+/** A practice task sized to the target level, set in the parent skill's context. */
+export function practiceTask(step: Step, graph: SkillGraph): string {
   const parentId = graph.get(step.skillId)?.parentId ?? null;
   const parent = parentId === null ? undefined : graph.get(parentId);
   const context = parent === undefined ? '' : ` using ${parent.name}`;

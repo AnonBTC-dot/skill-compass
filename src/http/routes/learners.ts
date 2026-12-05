@@ -13,6 +13,7 @@ import {
   ProfileInputSchema,
   ProgressDto,
   StepStatusSchema,
+  TopicDoneSchema,
 } from '../schemas.js';
 
 export interface LearnerRoutesOptions {
@@ -116,6 +117,28 @@ export const learnerRoutes: FastifyPluginAsyncZod<LearnerRoutesOptions> = (app, 
     async (request) =>
       present(
         await service.setStepStatus(request.params.id, request.params.stepId, request.body.status),
+      ),
+  );
+
+  app.put(
+    '/learners/:id/steps/:stepId/topics',
+    {
+      schema: {
+        tags: ['progress'],
+        summary: 'Tick or untick a study topic of a step',
+        params: IdParams.extend({ stepId: z.string().min(1) }),
+        body: TopicDoneSchema,
+        response: { 200: LearnerDto, ...errors },
+      },
+    },
+    async (request) =>
+      present(
+        await service.setTopicDone(
+          request.params.id,
+          request.params.stepId,
+          request.body.topic,
+          request.body.done,
+        ),
       ),
   );
 

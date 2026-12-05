@@ -23,13 +23,14 @@ Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 ## Core capabilities
 
-| Capability                                                                  | Where                                                              |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **Skill profile**: skills with levels 1–5, years of experience, daily time  | `POST /api/learners`, section 1 of the UI                          |
-| **Gap analysis** from `data/skills.json`, with prerequisites and transfer   | `GET /api/learners/:id/gaps`; add or remove skills with `PATCH`    |
-| **Learning path** in dependency order with hours per step                   | returned with every learner, section 3                             |
-| **Progress check**: done, next step, ETA, replanning that keeps your status | `GET /api/learners/:id/progress`, `PUT …/steps/:stepId`            |
-| **Agent** (Claude): job posting to goal, step coach, argue about the order  | `/api/agent/goal-from-text`, `/api/learners/:id/coach`, `…/debate` |
+| Capability                                                                    | Where                                                               |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Skill profile**: skills with levels 1–5, years of experience, daily time    | `POST /api/learners`, section 1 of the UI                           |
+| **Gap analysis** from `data/skills.json`, with prerequisites and transfer     | `GET /api/learners/:id/gaps`; add or remove skills with `PATCH`     |
+| **Learning path** in dependency order with hours per step                     | returned with every learner, section 3                              |
+| **Progress check**: done, next step, ETA, replanning that keeps your status   | `GET /api/learners/:id/progress`, `PUT …/steps/:stepId`             |
+| **Agent** (Claude): job posting to goal, step coach, argue about the order    | `/api/agent/goal-from-text`, `/api/learners/:id/coach`, `…/debate`  |
+| **What to study** (extension): topics per level, official docs, tick-off list | open a step in the UI, `POST /api/learners/:id/steps/:stepId/study` |
 
 The agent never breaks the service. Every agent call has a deterministic fallback, a single
 time budget, retries for transient errors and a circuit breaker, and every response says who

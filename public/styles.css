@@ -421,3 +421,51 @@ footer {
   color: var(--bad);
   margin-top: 0.5rem;
 }
+
+/* What to study */
+.study {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--line);
+  padding-top: 0.6rem;
+}
+.study h4 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.9rem;
+}
+.topics {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.topics label {
+  flex-direction: row;
+  font-size: 0.95rem;
+  color: var(--text);
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+.topics input {
+  width: auto;
+  accent-color: var(--good);
+}
+.topics input:checked + span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.topics .tip {
+  margin-left: 1.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.study-actions {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+.study-actions a {
+  color: var(--accent);
+}

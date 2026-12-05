@@ -127,6 +127,23 @@ describe('agent: coach', () => {
     expect(body.value.steps).toHaveLength(learner.path.steps.length);
   });
 
+  it('says the LLM was not needed when every step is finished', async () => {
+    const { app, learner } = await setup();
+    for (const step of learner.path.steps) {
+      await app.inject({
+        method: 'PUT',
+        url: `/api/learners/${learner.id}/steps/${step.id}`,
+        payload: { status: 'done' },
+      });
+    }
+    const res = await app.inject({ method: 'POST', url: `/api/learners/${learner.id}/coach` });
+    expect(res.json<{ meta: unknown }>().meta).toMatchObject({
+      source: 'fallback',
+      reason: 'not_needed',
+      attempts: 0,
+    });
+  });
+
   it('answers 404 for an unknown learner', async () => {
     const { app } = await setup();
     expect((await app.inject({ method: 'POST', url: '/api/learners/nope/coach' })).statusCode).toBe(

@@ -16,6 +16,8 @@ export interface Step {
   readonly dependsOn: readonly SkillId[];
   readonly transferFrom?: string;
   readonly status: StepStatus;
+  /** Study topics the learner has ticked off for this step. */
+  readonly topicsDone?: readonly string[];
 }
 
 export interface LearningPath {

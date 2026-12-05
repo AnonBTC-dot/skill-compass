@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { ctx, graph, profile } from '../../test/fixtures/domain.js';
 import { analyzeGaps } from './gap-analysis.js';
 import { buildLearningPath, stepId } from './learning-path.js';
-import { nextStep, replan, setStepStatus, StepNotFoundError, summarize } from './progress.js';
+import {
+  nextStep,
+  replan,
+  setStepStatus,
+  setTopicDone,
+  StepNotFoundError,
+  summarize,
+} from './progress.js';
 
 const build = (p = profile()) => buildLearningPath(analyzeGaps(p, ctx), graph, 0);
 
@@ -50,5 +57,11 @@ describe('progress', () => {
     expect(result.added).toEqual(['Docker']);
     expect(result.removed).toEqual(expect.arrayContaining(['React.js', 'Next.js']));
     expect(result.kept).toEqual(expect.arrayContaining(['JavaScript', 'TypeScript']));
+  });
+
+  it('keeps ticked study topics when the path is replanned', () => {
+    const before = setTopicDone(build(), stepId(26), 'Generics', true);
+    const result = replan(before, build());
+    expect(result.path.steps.find((s) => s.skillId === 26)?.topicsDone).toEqual(['Generics']);
   });
 });

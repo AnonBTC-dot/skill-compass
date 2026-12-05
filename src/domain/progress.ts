@@ -34,6 +34,23 @@ export function setStepStatus(
   return withTotals(path.steps.map((s) => (s.id === stepId ? { ...s, status } : s)));
 }
 
+/** Ticks or unticks a study topic of a step. */
+export function setTopicDone(
+  path: LearningPath,
+  stepId: string,
+  topic: string,
+  done: boolean,
+): LearningPath {
+  if (!path.steps.some((s) => s.id === stepId)) throw new StepNotFoundError(stepId);
+  return withTotals(
+    path.steps.map((s) => {
+      if (s.id !== stepId) return s;
+      const others = (s.topicsDone ?? []).filter((t) => t !== topic);
+      return { ...s, topicsDone: done ? [...others, topic] : others };
+    }),
+  );
+}
+
 /** The step in progress, or else the first open step whose prerequisites are all finished. */
 export function nextStep(path: LearningPath): Step | undefined {
   const finishedSkills = new Set(path.steps.filter(isFinished).map((s) => s.skillId));
@@ -77,7 +94,9 @@ export function replan(previous: LearningPath, next: LearningPath): ReplanResult
   const afterIds = new Set(next.steps.map((s) => s.skillId));
   const steps = next.steps.map((s) => {
     const old = before.get(s.skillId);
-    return old === undefined ? s : { ...s, status: old.status };
+    return old === undefined
+      ? s
+      : { ...s, status: old.status, ...(old.topicsDone && { topicsDone: old.topicsDone }) };
   });
   const droppedButFinished = previous.steps.filter(
     (s) => !afterIds.has(s.skillId) && isFinished(s),

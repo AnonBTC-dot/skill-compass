@@ -54,6 +54,12 @@ export const StepDto = z.object({
   dependsOn: z.array(z.number()).readonly(),
   transferFrom: z.string().exactOptional(),
   status: StepStatusSchema,
+  topicsDone: z.array(z.string()).readonly().exactOptional(),
+});
+
+export const TopicDoneSchema = z.object({
+  topic: z.string().min(1).max(200),
+  done: z.boolean(),
 });
 
 export const ProgressDto = z.object({

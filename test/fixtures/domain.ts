@@ -1,4 +1,4 @@
-import type { GapContext } from '../../src/domain/gap-analysis.js';
+import type { Catalog } from '../../src/application/catalog.js';
 import { NO_OVERRIDES, type Profile } from '../../src/domain/profile.js';
 import type { Role } from '../../src/domain/role.js';
 import { SkillGraph } from '../../src/domain/skill-graph.js';
@@ -28,7 +28,7 @@ export const fullstack: Role = {
   ],
 };
 
-export const ctx: GapContext = {
+export const ctx: Catalog = {
   graph,
   roles: new Map([[fullstack.id, fullstack]]),
   families: [
@@ -36,6 +36,24 @@ export const ctx: GapContext = {
     [14, 5],
     [7, 75],
   ],
+  guides: new Map([
+    [
+      26,
+      {
+        docsUrl: 'https://www.typescriptlang.org/docs/',
+        topics: [
+          'Types',
+          'Interfaces',
+          'Unions',
+          'Generics',
+          'tsconfig',
+          'Utility types',
+          'Mapped types',
+          'Declarations',
+        ],
+      },
+    ],
+  ]),
 };
 
 export function profile(overrides: Partial<Profile> = {}): Profile {

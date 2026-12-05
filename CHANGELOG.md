@@ -19,3 +19,5 @@ All notable changes to this project are documented here. The format follows
 - Claude agent: goal from a job posting, step coach and order debate, each with a
   deterministic fallback, time budget, retries, circuit breaker and fault injection (D10).
 - Web UI at `/` that shows all five capabilities and the LLM failure switch (D11).
+- What to study for each step: curated topics and docs for all 100 skills, tips and a project
+  from the agent, and topics you can tick off (D12).

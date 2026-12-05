@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { CatalogError, loadCatalog, parseFamilies, parseRoles } from './catalog-loader.js';
+import {
+  CatalogError,
+  loadCatalog,
+  parseFamilies,
+  parseGuides,
+  parseRoles,
+} from './catalog-loader.js';
 import { parseSkillGraph } from './skill-graph-loader.js';
 
 const graph = parseSkillGraph([
@@ -14,6 +20,19 @@ describe('catalog loader', () => {
     expect(catalog.graph.size).toBe(100);
     expect(catalog.roles.size).toBeGreaterThanOrEqual(8);
     expect(catalog.families.length).toBeGreaterThan(5);
+    expect(catalog.guides.size).toBe(100);
+  });
+
+  it('validates study guides: known skill, https docs, eight unique topics', () => {
+    const topics = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const docs = 'https://nodejs.org/en/learn';
+    expect(parseGuides({ 'Node.js': { docs, topics } }, graph).get(33)?.docsUrl).toBe(docs);
+    expect(() => parseGuides({ Cobol: { docs, topics } }, graph)).toThrow(/Cobol/);
+    expect(() => parseGuides({ 'Node.js': { docs: 'http://x.org', topics } }, graph)).toThrow();
+    expect(() => parseGuides({ 'Node.js': { docs, topics: topics.slice(0, 7) } }, graph)).toThrow();
+    expect(() =>
+      parseGuides({ 'Node.js': { docs, topics: [...topics.slice(0, 7), 'a'] } }, graph),
+    ).toThrow(/unique/);
   });
 
   it('resolves role skill names to ids', () => {

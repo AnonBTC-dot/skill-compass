@@ -41,6 +41,7 @@ const Step = z.object({
   dependsOn: z.array(SkillId).readonly(),
   transferFrom: z.string().exactOptional(),
   status: z.enum(['todo', 'in_progress', 'done', 'skipped']),
+  topicsDone: z.array(z.string()).readonly().exactOptional(),
 });
 
 export const LearnerRecordSchema = z.object({

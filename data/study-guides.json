@@ -1,0 +1,1302 @@
+{
+  "SQL": {
+    "docs": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+    "topics": [
+      "SELECT, WHERE and ORDER BY",
+      "Aggregates and GROUP BY",
+      "Joins: inner, left, full",
+      "Subqueries and CTEs",
+      "Indexes and how the planner uses them",
+      "Transactions and isolation levels",
+      "Window functions",
+      "Query plans (EXPLAIN) and tuning"
+    ]
+  },
+  "JavaScript": {
+    "docs": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "topics": [
+      "Values, types and operators",
+      "Functions, scope and closures",
+      "Arrays and objects, destructuring and spread",
+      "Modules (import/export)",
+      "Promises and async/await",
+      "The event loop",
+      "Prototypes and classes",
+      "Iterators, generators and performance"
+    ]
+  },
+  "Python": {
+    "docs": "https://docs.python.org/3/tutorial/",
+    "topics": [
+      "Syntax, types and control flow",
+      "Functions and modules",
+      "Lists, dicts, sets and comprehensions",
+      "Classes and dataclasses",
+      "Errors and exceptions",
+      "Virtual environments and packaging",
+      "Type hints and testing with pytest",
+      "Generators, async and the standard library in depth"
+    ]
+  },
+  "PostgreSQL": {
+    "docs": "https://www.postgresql.org/docs/current/",
+    "topics": [
+      "Install, psql and creating databases",
+      "Tables, constraints and data types",
+      "Indexes: B-tree, GIN and when to use them",
+      "JSONB and arrays",
+      "Transactions, MVCC and locking",
+      "Roles, permissions and backups",
+      "EXPLAIN ANALYZE and query tuning",
+      "Replication, partitioning and extensions"
+    ]
+  },
+  "TypeScript": {
+    "docs": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "topics": [
+      "Basic types and type inference",
+      "Interfaces and type aliases",
+      "Unions, narrowing and discriminated unions",
+      "Generics",
+      "tsconfig and strict mode",
+      "Utility types (Partial, Pick, Record)",
+      "Mapped and conditional types",
+      "Declaration files and library typing"
+    ]
+  },
+  "Node.js": {
+    "docs": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+    "topics": [
+      "Running scripts and npm",
+      "Modules: ESM and CommonJS",
+      "The event loop and async I/O",
+      "fs, path and streams",
+      "Building an HTTP server",
+      "Error handling and process signals",
+      "Testing with node:test and debugging",
+      "Performance, worker threads and profiling"
+    ]
+  },
+  "AWS": {
+    "docs": "https://docs.aws.amazon.com/",
+    "topics": [
+      "Accounts, regions and the console",
+      "IAM users, roles and policies",
+      "EC2 and VPC basics",
+      "S3 storage",
+      "Managed databases (RDS, DynamoDB)",
+      "Serverless with Lambda and API Gateway",
+      "Infrastructure as code (CloudFormation or CDK)",
+      "Cost, monitoring (CloudWatch) and security best practices"
+    ]
+  },
+  "MySQL": {
+    "docs": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+    "topics": [
+      "Install and the mysql client",
+      "Tables, data types and constraints",
+      "Joins and aggregates",
+      "Indexes and EXPLAIN",
+      "InnoDB transactions and locking",
+      "Users, privileges and backups",
+      "Replication",
+      "Performance tuning"
+    ]
+  },
+  "DevOps": {
+    "docs": "https://roadmap.sh/devops",
+    "topics": [
+      "What DevOps is: culture and feedback loops",
+      "Version control and branching",
+      "Continuous integration",
+      "Containers",
+      "Continuous delivery and deployment",
+      "Infrastructure as code",
+      "Monitoring, logging and alerting",
+      "Incident response and SRE practices"
+    ]
+  },
+  "Docker": {
+    "docs": "https://docs.docker.com/get-started/",
+    "topics": [
+      "Containers vs virtual machines",
+      "Running images and containers",
+      "Writing a Dockerfile",
+      "Image layers and caching",
+      "Volumes and bind mounts",
+      "Networking",
+      "Docker Compose for multi-service apps",
+      "Multi-stage builds, security and image size"
+    ]
+  },
+  "Git": {
+    "docs": "https://git-scm.com/book/en/v2",
+    "topics": [
+      "Init, add, commit and log",
+      "Branches and merging",
+      "Remotes: clone, push and pull",
+      "Resolving merge conflicts",
+      "Pull requests and code review",
+      "Rebase and interactive history",
+      "Tags, releases and bisect",
+      "Hooks and internals"
+    ]
+  },
+  "React.js": {
+    "docs": "https://react.dev/learn",
+    "topics": [
+      "JSX and components",
+      "Props and state",
+      "Rendering lists and conditions",
+      "Events and forms",
+      "Effects and data fetching",
+      "Hooks: useMemo, useCallback, useRef, custom hooks",
+      "Context and state management",
+      "Performance, Suspense and server components"
+    ]
+  },
+  "NoSQL": {
+    "docs": "https://www.mongodb.com/resources/basics/databases/nosql-explained",
+    "topics": [
+      "Why NoSQL: CAP and trade-offs",
+      "Document stores",
+      "Key-value stores",
+      "Column-family and graph stores",
+      "Data modeling for access patterns",
+      "Consistency and replication",
+      "Sharding and partitioning",
+      "Choosing between SQL and NoSQL"
+    ]
+  },
+  "MongoDB": {
+    "docs": "https://www.mongodb.com/docs/manual/",
+    "topics": [
+      "Documents, collections and the shell",
+      "CRUD operations",
+      "Query operators and projections",
+      "Schema design: embed vs reference",
+      "Indexes",
+      "Aggregation pipeline",
+      "Transactions and replica sets",
+      "Sharding and performance"
+    ]
+  },
+  "Java": {
+    "docs": "https://dev.java/learn/",
+    "topics": [
+      "Syntax, types and control flow",
+      "Classes, objects and interfaces",
+      "Collections and generics",
+      "Exceptions",
+      "Streams and lambdas",
+      "Build tools: Maven or Gradle",
+      "Testing with JUnit",
+      "Concurrency and the JVM"
+    ]
+  },
+  "PHP": {
+    "docs": "https://www.php.net/manual/en/",
+    "topics": [
+      "Syntax, variables and arrays",
+      "Functions and include",
+      "Forms, sessions and superglobals",
+      "Object-oriented PHP",
+      "Composer and autoloading (PSR-4)",
+      "PDO and databases",
+      "Testing with PHPUnit",
+      "Types, attributes and modern PHP 8 features"
+    ]
+  },
+  "Next.js": {
+    "docs": "https://nextjs.org/docs",
+    "topics": [
+      "Project setup and the App Router",
+      "Pages, layouts and routing",
+      "Server and client components",
+      "Data fetching and caching",
+      "Route handlers (API)",
+      "Styling and images",
+      "Authentication and middleware",
+      "Deployment and performance"
+    ]
+  },
+  "CSS": {
+    "docs": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics",
+    "topics": [
+      "Selectors and the cascade",
+      "The box model",
+      "Typography and colors",
+      "Flexbox",
+      "Grid",
+      "Responsive design and media queries",
+      "Custom properties and transitions",
+      "Architecture: BEM, layers and container queries"
+    ]
+  },
+  "Azure": {
+    "docs": "https://learn.microsoft.com/en-us/azure/",
+    "topics": [
+      "Subscriptions, resource groups and the portal",
+      "Microsoft Entra ID and RBAC",
+      "Virtual machines and networking",
+      "Storage accounts",
+      "App Service and Azure Functions",
+      "Azure SQL and Cosmos DB",
+      "Infrastructure as code with Bicep",
+      "Monitoring and cost management"
+    ]
+  },
+  ".NET": {
+    "docs": "https://learn.microsoft.com/en-us/dotnet/",
+    "topics": [
+      "The .NET SDK and dotnet CLI",
+      "C# basics",
+      "Projects, NuGet and solutions",
+      "ASP.NET Core basics",
+      "Entity Framework Core",
+      "Dependency injection and configuration",
+      "Testing with xUnit",
+      "Performance and deployment"
+    ]
+  },
+  "Redis": {
+    "docs": "https://redis.io/docs/latest/",
+    "topics": [
+      "Keys, strings and expiry",
+      "Lists, sets and hashes",
+      "Sorted sets",
+      "Caching patterns",
+      "Pub/Sub and streams",
+      "Persistence: RDB and AOF",
+      "Replication and Sentinel",
+      "Cluster and memory tuning"
+    ]
+  },
+  "C#": {
+    "docs": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+    "topics": [
+      "Types, variables and control flow",
+      "Classes, records and structs",
+      "Collections and generics",
+      "LINQ",
+      "Exceptions",
+      "async/await",
+      "Nullable reference types and pattern matching",
+      "Spans, performance and source generators"
+    ]
+  },
+  "QA": {
+    "docs": "https://www.istqb.org/",
+    "topics": [
+      "Why testing: quality and risk",
+      "Test levels: unit, integration, end-to-end",
+      "Test design techniques",
+      "Writing test cases and bug reports",
+      "Exploratory testing",
+      "Test automation basics",
+      "API and performance testing",
+      "Test strategy and quality metrics"
+    ]
+  },
+  "Angular": {
+    "docs": "https://angular.dev/overview",
+    "topics": [
+      "Components and templates",
+      "Data binding and control flow",
+      "Signals",
+      "Services and dependency injection",
+      "Routing",
+      "Forms",
+      "HttpClient and RxJS",
+      "Testing and performance"
+    ]
+  },
+  "Jira": {
+    "docs": "https://support.atlassian.com/jira-software-cloud/",
+    "topics": [
+      "Issues, projects and boards",
+      "Workflows and statuses",
+      "Epics, stories and sub-tasks",
+      "Scrum and Kanban boards",
+      "JQL queries",
+      "Dashboards and reports",
+      "Automation rules",
+      "Administration and permissions"
+    ]
+  },
+  "Project Management": {
+    "docs": "https://www.pmi.org/about/learn-about-pmi/what-is-project-management",
+    "topics": [
+      "Scope, time and cost",
+      "Stakeholders and communication",
+      "Planning and work breakdown",
+      "Estimation",
+      "Risk management",
+      "Agile vs waterfall",
+      "Tracking and reporting",
+      "Leading teams and retrospectives"
+    ]
+  },
+  "Kubernetes": {
+    "docs": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "topics": [
+      "Clusters, nodes and kubectl",
+      "Pods",
+      "Deployments and ReplicaSets",
+      "Services and Ingress",
+      "ConfigMaps and Secrets",
+      "Volumes and StatefulSets",
+      "Helm and manifests",
+      "Autoscaling, RBAC and observability"
+    ]
+  },
+  "Laravel": {
+    "docs": "https://laravel.com/docs",
+    "topics": [
+      "Install, routing and controllers",
+      "Blade templates",
+      "Eloquent models and migrations",
+      "Validation and forms",
+      "Authentication",
+      "Queues and events",
+      "Testing with Pest or PHPUnit",
+      "APIs, caching and deployment"
+    ]
+  },
+  "Vue.js": {
+    "docs": "https://vuejs.org/guide/introduction.html",
+    "topics": [
+      "Template syntax",
+      "Reactivity: ref and reactive",
+      "Computed and watchers",
+      "Components and props",
+      "Events and v-model",
+      "Composition API and composables",
+      "Vue Router and Pinia",
+      "Testing and performance"
+    ]
+  },
+  "Design": {
+    "docs": "https://www.interaction-design.org/literature",
+    "topics": [
+      "Visual hierarchy",
+      "Typography and color",
+      "Layout and grids",
+      "Usability heuristics",
+      "User research basics",
+      "Wireframes and prototypes",
+      "Design systems",
+      "Accessibility"
+    ]
+  },
+  "HTML": {
+    "docs": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
+    "topics": [
+      "Document structure",
+      "Text, links and images",
+      "Lists and tables",
+      "Forms and inputs",
+      "Semantic elements",
+      "Accessibility and ARIA basics",
+      "Media and embeds",
+      "SEO and metadata"
+    ]
+  },
+  "React Native": {
+    "docs": "https://reactnative.dev/docs/getting-started",
+    "topics": [
+      "Environment setup and Expo",
+      "Core components",
+      "Styling and Flexbox",
+      "Navigation",
+      "State and data fetching",
+      "Native modules and permissions",
+      "Performance",
+      "Building and publishing apps"
+    ]
+  },
+  "Linux": {
+    "docs": "https://linuxjourney.com/",
+    "topics": [
+      "The shell and file system",
+      "Files, permissions and users",
+      "Processes and signals",
+      "Package management",
+      "Text tools: grep, sed, awk",
+      "Networking basics",
+      "systemd services and logs",
+      "Performance and troubleshooting"
+    ]
+  },
+  "Mobile": {
+    "docs": "https://developer.android.com/guide",
+    "topics": [
+      "Native vs cross-platform",
+      "App lifecycle",
+      "UI layouts",
+      "Navigation",
+      "Local storage",
+      "Networking",
+      "Push notifications",
+      "Publishing to the stores"
+    ]
+  },
+  "GitHub Actions": {
+    "docs": "https://docs.github.com/en/actions",
+    "topics": [
+      "Workflows, jobs and steps",
+      "Triggers and events",
+      "Using actions from the marketplace",
+      "Matrix builds",
+      "Secrets and environments",
+      "Caching and artifacts",
+      "Reusable workflows",
+      "Security hardening and self-hosted runners"
+    ]
+  },
+  "AI": {
+    "docs": "https://developers.google.com/machine-learning/intro-to-ml",
+    "topics": [
+      "What AI and ML are",
+      "Supervised vs unsupervised learning",
+      "Data and features",
+      "Neural networks",
+      "Large language models",
+      "Evaluation and bias",
+      "Using AI APIs",
+      "Responsible AI"
+    ]
+  },
+  "Google Cloud": {
+    "docs": "https://cloud.google.com/docs",
+    "topics": [
+      "Projects, billing and the console",
+      "IAM",
+      "Compute Engine and VPC",
+      "Cloud Storage",
+      "Cloud Run and Cloud Functions",
+      "Cloud SQL and Firestore",
+      "GKE",
+      "Monitoring and cost control"
+    ]
+  },
+  "FastAPI": {
+    "docs": "https://fastapi.tiangolo.com/tutorial/",
+    "topics": [
+      "First app and path operations",
+      "Path and query parameters",
+      "Request bodies with Pydantic",
+      "Response models and status codes",
+      "Dependencies",
+      "Databases with SQLModel or SQLAlchemy",
+      "Security and OAuth2",
+      "Testing, async and deployment"
+    ]
+  },
+  "Jenkins": {
+    "docs": "https://www.jenkins.io/doc/",
+    "topics": [
+      "Install and first job",
+      "Pipelines and Jenkinsfile",
+      "Stages and agents",
+      "Plugins",
+      "Credentials",
+      "Shared libraries",
+      "Distributed builds",
+      "Security and maintenance"
+    ]
+  },
+  "Data Analytics": {
+    "docs": "https://www.kaggle.com/learn",
+    "topics": [
+      "Asking the right question",
+      "Spreadsheets",
+      "SQL for analysis",
+      "Data cleaning",
+      "Descriptive statistics",
+      "Visualization",
+      "Dashboards",
+      "Storytelling with data"
+    ]
+  },
+  "GraphQL": {
+    "docs": "https://graphql.org/learn/",
+    "topics": [
+      "Queries and fields",
+      "Schemas and types",
+      "Mutations",
+      "Arguments, variables and fragments",
+      "Resolvers",
+      "Pagination",
+      "Authorization and errors",
+      "Performance: N+1 and DataLoader"
+    ]
+  },
+  "Bootstrap": {
+    "docs": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+    "topics": [
+      "Setup",
+      "Grid system",
+      "Utilities",
+      "Components",
+      "Forms",
+      "JavaScript plugins",
+      "Customizing with Sass",
+      "Accessibility"
+    ]
+  },
+  "Postman": {
+    "docs": "https://learning.postman.com/docs/",
+    "topics": [
+      "Sending requests",
+      "Collections",
+      "Environments and variables",
+      "Authorization",
+      "Writing tests",
+      "Pre-request scripts",
+      "Running collections and Newman",
+      "Mock servers and API docs"
+    ]
+  },
+  "Django": {
+    "docs": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+    "topics": [
+      "Projects, apps and URLs",
+      "Views and templates",
+      "Models and migrations",
+      "The admin",
+      "Forms",
+      "Authentication",
+      "Testing",
+      "REST APIs and deployment"
+    ]
+  },
+  "Automation Testing": {
+    "docs": "https://martinfowler.com/articles/practical-test-pyramid.html",
+    "topics": [
+      "The test pyramid",
+      "Unit test frameworks",
+      "Selectors and page objects",
+      "API test automation",
+      "Test data and fixtures",
+      "Running tests in CI",
+      "Flaky tests",
+      "Reporting and coverage"
+    ]
+  },
+  "Spring Boot": {
+    "docs": "https://spring.io/guides/gs/spring-boot",
+    "topics": [
+      "Starters and auto-configuration",
+      "REST controllers",
+      "Dependency injection",
+      "Spring Data JPA",
+      "Validation and error handling",
+      "Spring Security",
+      "Testing",
+      "Actuator and deployment"
+    ]
+  },
+  "Terraform": {
+    "docs": "https://developer.hashicorp.com/terraform/tutorials",
+    "topics": [
+      "HCL, providers and resources",
+      "init, plan and apply",
+      "Variables and outputs",
+      "State and remote backends",
+      "Modules",
+      "Workspaces and environments",
+      "Import and refactoring",
+      "Testing and policy"
+    ]
+  },
+  "SQLite": {
+    "docs": "https://www.sqlite.org/docs.html",
+    "topics": [
+      "The sqlite3 CLI",
+      "Tables and type affinity",
+      "Queries and joins",
+      "Indexes",
+      "Transactions and WAL",
+      "Using it from your language",
+      "Full-text search",
+      "Performance and limits"
+    ]
+  },
+  "Firebase": {
+    "docs": "https://firebase.google.com/docs",
+    "topics": [
+      "Project setup",
+      "Authentication",
+      "Firestore",
+      "Security rules",
+      "Cloud Storage",
+      "Cloud Functions",
+      "Hosting",
+      "Analytics and Crashlytics"
+    ]
+  },
+  "Figma": {
+    "docs": "https://help.figma.com/hc/en-us",
+    "topics": [
+      "Frames and shapes",
+      "Auto layout",
+      "Components",
+      "Variants",
+      "Styles and variables",
+      "Prototyping",
+      "Collaboration and handoff",
+      "Design systems"
+    ]
+  },
+  "Express.js": {
+    "docs": "https://expressjs.com/en/starter/installing.html",
+    "topics": [
+      "Hello world and routing",
+      "Request and response",
+      "Middleware",
+      "Static files",
+      "Error handling",
+      "Routers and app structure",
+      "Validation and security (helmet, CORS)",
+      "Testing and production setup"
+    ]
+  },
+  "API": {
+    "docs": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+    "topics": [
+      "What an API is",
+      "HTTP basics: methods and status codes",
+      "JSON",
+      "Authentication",
+      "Documentation and OpenAPI",
+      "Versioning",
+      "Rate limiting",
+      "API design principles"
+    ]
+  },
+  "Oracle": {
+    "docs": "https://docs.oracle.com/en/database/",
+    "topics": [
+      "SQL*Plus and SQL Developer",
+      "Tables and data types",
+      "Queries and joins",
+      "PL/SQL basics",
+      "Indexes",
+      "Transactions",
+      "Users and schemas",
+      "Performance tuning"
+    ]
+  },
+  "Data Engineering": {
+    "docs": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+    "topics": [
+      "Data pipelines",
+      "Batch vs streaming",
+      "Data warehouses",
+      "Data modeling",
+      "ETL and ELT",
+      "Orchestration",
+      "Data quality",
+      "Cloud data platforms"
+    ]
+  },
+  "Microservices": {
+    "docs": "https://microservices.io/patterns/",
+    "topics": [
+      "Monolith vs microservices",
+      "Service boundaries",
+      "Communication: REST and messaging",
+      "API gateway",
+      "Data per service",
+      "Resilience patterns",
+      "Observability",
+      "Deployment and orchestration"
+    ]
+  },
+  "Playwright": {
+    "docs": "https://playwright.dev/docs/intro",
+    "topics": [
+      "Install and first test",
+      "Locators",
+      "Actions and assertions",
+      "Fixtures",
+      "Page object model",
+      "Network mocking",
+      "Parallel runs and CI",
+      "Tracing and debugging"
+    ]
+  },
+  "C++": {
+    "docs": "https://www.learncpp.com/",
+    "topics": [
+      "Syntax and types",
+      "Functions",
+      "Pointers and references",
+      "Classes",
+      "The STL",
+      "Memory management and RAII",
+      "Templates",
+      "Modern C++ (11 to 23)"
+    ]
+  },
+  "REST API": {
+    "docs": "https://restfulapi.net/",
+    "topics": [
+      "Resources and URLs",
+      "HTTP methods",
+      "Status codes",
+      "Request and response design",
+      "Validation and errors",
+      "Authentication",
+      "Pagination and filtering",
+      "Versioning and HATEOAS"
+    ]
+  },
+  "Jest": {
+    "docs": "https://jestjs.io/docs/getting-started",
+    "topics": [
+      "First test",
+      "Matchers",
+      "Setup and teardown",
+      "Testing async code",
+      "Mock functions",
+      "Module mocks",
+      "Snapshot testing",
+      "Coverage and configuration"
+    ]
+  },
+  "Dart": {
+    "docs": "https://dart.dev/language",
+    "topics": [
+      "Variables and types",
+      "Functions",
+      "Control flow",
+      "Classes",
+      "Null safety",
+      "Collections",
+      "Async: futures and streams",
+      "Packages"
+    ]
+  },
+  "Flutter": {
+    "docs": "https://docs.flutter.dev/get-started",
+    "topics": [
+      "Setup and first app",
+      "Widgets",
+      "Layout",
+      "State",
+      "Navigation",
+      "Networking",
+      "State management (Provider, Riverpod)",
+      "Testing and release"
+    ]
+  },
+  "Android": {
+    "docs": "https://developer.android.com/courses",
+    "topics": [
+      "Android Studio",
+      "Activities and lifecycle",
+      "Jetpack Compose basics",
+      "Navigation",
+      "ViewModel and state",
+      "Room and data storage",
+      "Networking with Retrofit",
+      "Testing and publishing"
+    ]
+  },
+  "Machine Learning": {
+    "docs": "https://developers.google.com/machine-learning/crash-course",
+    "topics": [
+      "Problem framing",
+      "Linear regression",
+      "Classification",
+      "Training and loss",
+      "Overfitting and regularization",
+      "Evaluation metrics",
+      "Neural networks",
+      "Deploying models"
+    ]
+  },
+  "Microsoft Power Platform": {
+    "docs": "https://learn.microsoft.com/en-us/power-platform/",
+    "topics": [
+      "Overview of the platform",
+      "Power Apps",
+      "Power Automate",
+      "Dataverse",
+      "Connectors",
+      "Power BI basics",
+      "Governance",
+      "Copilot Studio"
+    ]
+  },
+  "RabbitMQ": {
+    "docs": "https://www.rabbitmq.com/tutorials",
+    "topics": [
+      "Queues and messages",
+      "Producers and consumers",
+      "Work queues",
+      "Exchanges",
+      "Routing",
+      "Topics",
+      "Acknowledgements and durability",
+      "Clustering and monitoring"
+    ]
+  },
+  "Azure DevOps": {
+    "docs": "https://learn.microsoft.com/en-us/azure/devops/",
+    "topics": [
+      "Organizations and projects",
+      "Boards",
+      "Repos",
+      "Pipelines in YAML",
+      "Artifacts",
+      "Test plans",
+      "Environments and approvals",
+      "Security and permissions"
+    ]
+  },
+  "jQuery": {
+    "docs": "https://api.jquery.com/",
+    "topics": [
+      "Selectors",
+      "DOM manipulation",
+      "Events",
+      "Effects",
+      "Ajax",
+      "Plugins",
+      "Utilities",
+      "Migrating to modern JavaScript"
+    ]
+  },
+  "Pandas": {
+    "docs": "https://pandas.pydata.org/docs/getting_started/",
+    "topics": [
+      "Series and DataFrames",
+      "Reading and writing data",
+      "Selecting and filtering",
+      "Cleaning data",
+      "groupby",
+      "Merging and joining",
+      "Time series",
+      "Performance"
+    ]
+  },
+  "MSSQL": {
+    "docs": "https://learn.microsoft.com/en-us/sql/sql-server/",
+    "topics": [
+      "SSMS and T-SQL",
+      "Tables and types",
+      "Queries and joins",
+      "Stored procedures",
+      "Indexes",
+      "Transactions",
+      "Security",
+      "Performance tuning"
+    ]
+  },
+  "Selenium": {
+    "docs": "https://www.selenium.dev/documentation/",
+    "topics": [
+      "WebDriver setup",
+      "Locating elements",
+      "Interactions",
+      "Waits",
+      "Page object model",
+      "Test frameworks",
+      "Selenium Grid",
+      "Debugging flaky tests"
+    ]
+  },
+  "Grafana": {
+    "docs": "https://grafana.com/docs/grafana/latest/",
+    "topics": [
+      "Data sources",
+      "Dashboards",
+      "Panels and visualizations",
+      "Queries",
+      "Variables",
+      "Alerts",
+      "Loki and Tempo",
+      "Provisioning dashboards as code"
+    ]
+  },
+  "Tailwind": {
+    "docs": "https://tailwindcss.com/docs",
+    "topics": [
+      "Utility-first idea",
+      "Setup",
+      "Layout utilities",
+      "Responsive design",
+      "States: hover and focus",
+      "Dark mode",
+      "Customizing the theme",
+      "Components and reuse"
+    ]
+  },
+  "Scrum": {
+    "docs": "https://scrumguides.org/scrum-guide.html",
+    "topics": [
+      "Scrum values",
+      "Roles",
+      "Events",
+      "Artifacts",
+      "Sprint planning",
+      "Daily scrum",
+      "Review and retrospective",
+      "Scaling Scrum"
+    ]
+  },
+  "WordPress": {
+    "docs": "https://learn.wordpress.org/",
+    "topics": [
+      "Install and the dashboard",
+      "Posts and pages",
+      "Themes",
+      "Plugins",
+      "The block editor",
+      "Custom post types",
+      "Theme development",
+      "Security and performance"
+    ]
+  },
+  "Claude Code": {
+    "docs": "https://code.claude.com/docs",
+    "topics": [
+      "Install and first session",
+      "Prompting the agent well",
+      "CLAUDE.md project memory",
+      "Permissions and modes",
+      "Slash commands",
+      "Hooks",
+      "Subagents and skills",
+      "MCP servers"
+    ]
+  },
+  "Golang": {
+    "docs": "https://go.dev/tour/",
+    "topics": [
+      "Syntax and types",
+      "Functions",
+      "Structs and methods",
+      "Interfaces",
+      "Errors",
+      "Goroutines and channels",
+      "Modules and packages",
+      "Testing and profiling"
+    ]
+  },
+  "Bash": {
+    "docs": "https://www.gnu.org/software/bash/manual/",
+    "topics": [
+      "Commands and pipes",
+      "Variables",
+      "Conditionals",
+      "Loops",
+      "Functions",
+      "Redirection",
+      "Text processing",
+      "Robust scripts: set -euo pipefail and traps"
+    ]
+  },
+  "iOS": {
+    "docs": "https://developer.apple.com/tutorials/swiftui",
+    "topics": [
+      "Xcode",
+      "Swift basics",
+      "SwiftUI views",
+      "State and data flow",
+      "Navigation",
+      "Networking",
+      "Persistence with SwiftData",
+      "Publishing to the App Store"
+    ]
+  },
+  "AWS S3": {
+    "docs": "https://docs.aws.amazon.com/s3/",
+    "topics": [
+      "Buckets and objects",
+      "Access control",
+      "Bucket policies",
+      "Versioning",
+      "Lifecycle rules",
+      "Static website hosting",
+      "Presigned URLs",
+      "Performance and storage classes"
+    ]
+  },
+  "Vite": {
+    "docs": "https://vite.dev/guide/",
+    "topics": [
+      "Scaffolding a project",
+      "Dev server and HMR",
+      "Static assets",
+      "Environment variables",
+      "Configuration",
+      "Plugins",
+      "Building for production",
+      "Library mode and SSR"
+    ]
+  },
+  "NumPy": {
+    "docs": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "topics": [
+      "Arrays",
+      "Indexing and slicing",
+      "Broadcasting",
+      "Universal functions",
+      "Reshaping",
+      "Linear algebra",
+      "Random numbers",
+      "Performance and vectorization"
+    ]
+  },
+  "Flask": {
+    "docs": "https://flask.palletsprojects.com/en/stable/quickstart/",
+    "topics": [
+      "Hello world and routes",
+      "Templates",
+      "Forms",
+      "Blueprints",
+      "Databases with SQLAlchemy",
+      "Authentication",
+      "Testing",
+      "Deployment"
+    ]
+  },
+  "Microsoft Power BI": {
+    "docs": "https://learn.microsoft.com/en-us/power-bi/",
+    "topics": [
+      "Getting data",
+      "Power Query",
+      "Data modeling",
+      "DAX basics",
+      "Visuals",
+      "Reports",
+      "Dashboards and sharing",
+      "Row-level security"
+    ]
+  },
+  "LangChain": {
+    "docs": "https://python.langchain.com/docs/introduction/",
+    "topics": [
+      "Chat models",
+      "Prompt templates",
+      "Output parsers and structured output",
+      "Chains (LCEL)",
+      "Tools",
+      "Retrieval",
+      "Agents and LangGraph",
+      "Evaluation and tracing"
+    ]
+  },
+  "Kotlin": {
+    "docs": "https://kotlinlang.org/docs/getting-started.html",
+    "topics": [
+      "Syntax",
+      "Null safety",
+      "Classes and data classes",
+      "Collections",
+      "Lambdas",
+      "Coroutines",
+      "Extension functions",
+      "Multiplatform"
+    ]
+  },
+  "Cypress": {
+    "docs": "https://docs.cypress.io/app/get-started/why-cypress",
+    "topics": [
+      "Install and first test",
+      "Selectors",
+      "Commands",
+      "Assertions",
+      "Fixtures",
+      "Network stubbing",
+      "Component testing",
+      "Running in CI"
+    ]
+  },
+  "AWS Lambda": {
+    "docs": "https://docs.aws.amazon.com/lambda/",
+    "topics": [
+      "Functions and handlers",
+      "Triggers",
+      "Permissions and IAM roles",
+      "Environment variables",
+      "Layers",
+      "Logging and monitoring",
+      "Cold starts",
+      "Deploying with SAM or CDK"
+    ]
+  },
+  "GitLab": {
+    "docs": "https://docs.gitlab.com/",
+    "topics": [
+      "Projects and repositories",
+      "Merge requests",
+      "Issues and boards",
+      "CI/CD with .gitlab-ci.yml",
+      "Runners",
+      "Environments",
+      "Container registry",
+      "Security scanning"
+    ]
+  },
+  "Agile": {
+    "docs": "https://agilemanifesto.org/",
+    "topics": [
+      "The Agile Manifesto",
+      "Iterative delivery",
+      "User stories",
+      "Backlogs",
+      "Estimation",
+      "Kanban",
+      "Retrospectives",
+      "Agile at scale"
+    ]
+  },
+  "MS 365": {
+    "docs": "https://learn.microsoft.com/en-us/microsoft-365/",
+    "topics": [
+      "Apps overview",
+      "Outlook",
+      "Teams",
+      "SharePoint",
+      "OneDrive",
+      "Admin center",
+      "Security and compliance",
+      "Microsoft Graph"
+    ]
+  },
+  "JWT": {
+    "docs": "https://datatracker.ietf.org/doc/html/rfc7519",
+    "topics": [
+      "Structure: header, payload, signature",
+      "Claims",
+      "Signing with HS256 and RS256",
+      "Verification",
+      "Expiry and refresh tokens",
+      "Storing tokens safely",
+      "Common attacks",
+      "JWT vs sessions"
+    ]
+  },
+  "JSON": {
+    "docs": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON",
+    "topics": [
+      "Syntax",
+      "Parsing and stringifying",
+      "Nested data",
+      "JSON in HTTP APIs",
+      "JSON Schema",
+      "Validation",
+      "Streaming large JSON",
+      "JSON vs other formats"
+    ]
+  },
+  "Prompt Engineering": {
+    "docs": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+    "topics": [
+      "Clear and direct instructions",
+      "Examples (few-shot)",
+      "Roles and system prompts",
+      "Structured output",
+      "Step-by-step reasoning",
+      "Prompt chaining",
+      "Evaluation",
+      "Guarding against prompt injection"
+    ]
+  },
+  "AI Engineering": {
+    "docs": "https://docs.claude.com/en/docs/intro",
+    "topics": [
+      "LLM APIs",
+      "Prompts and context",
+      "Structured outputs",
+      "Tool use",
+      "Retrieval (RAG)",
+      "Agents",
+      "Evaluation",
+      "Reliability: timeouts, retries and fallbacks"
+    ]
+  },
+  "RAG": {
+    "docs": "https://docs.claude.com/en/docs/build-with-claude/embeddings",
+    "topics": [
+      "Why retrieval",
+      "Chunking",
+      "Embeddings",
+      "Vector stores",
+      "Retrieval strategies",
+      "Prompting with context",
+      "Reranking",
+      "Evaluating RAG"
+    ]
+  },
+  "OpenAI API": {
+    "docs": "https://platform.openai.com/docs/overview",
+    "topics": [
+      "Keys and authentication",
+      "Generating text",
+      "Structured outputs",
+      "Function calling",
+      "Embeddings",
+      "Streaming",
+      "Rate limits and errors",
+      "Cost control"
+    ]
+  },
+  "GitHub Copilot": {
+    "docs": "https://docs.github.com/en/copilot",
+    "topics": [
+      "Setup",
+      "Inline completions",
+      "Copilot Chat",
+      "Prompting effectively",
+      "Agent mode",
+      "Custom instructions",
+      "Code review",
+      "Security and privacy"
+    ]
+  },
+  "Nest.js": {
+    "docs": "https://docs.nestjs.com/",
+    "topics": [
+      "Modules",
+      "Controllers",
+      "Providers and DI",
+      "Pipes and validation",
+      "Guards and auth",
+      "Interceptors",
+      "Databases with TypeORM or Prisma",
+      "Testing"
+    ]
+  },
+  "Tableau": {
+    "docs": "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm",
+    "topics": [
+      "Connecting data",
+      "Dimensions and measures",
+      "Basic charts",
+      "Filters",
+      "Calculated fields",
+      "Dashboards",
+      "Stories",
+      "Publishing and sharing"
+    ]
+  },
+  ".NET Core": {
+    "docs": "https://learn.microsoft.com/en-us/aspnet/core/",
+    "topics": [
+      "Minimal APIs",
+      "Middleware",
+      "Dependency injection",
+      "Configuration",
+      "Entity Framework Core",
+      "Authentication",
+      "Testing",
+      "Deployment and containers"
+    ]
+  }
+}

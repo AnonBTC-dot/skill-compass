@@ -15,6 +15,12 @@ const state = {
   goalKind: 'role',
   /** @type {string[]} */ stackSkills: [],
   /** @type {any[]} */ roles: [],
+  /** Step whose study panel is open, and the last answer per step, so ticking a topic does not call the LLM again. */
+  /** @type {string | null} */ openStudy: null,
+  /** @type {Map<string, any>} */ studyCache: new Map(),
+  /** Bumped whenever cached study answers go stale, so late responses are dropped. */
+  studyGeneration: 0,
+  /** @type {Set<string>} */ studyLoading: new Set(),
 };
 
 async function api(path, { method = 'GET', body, agent = false } = /** @type {any} */ ({})) {
@@ -177,7 +183,14 @@ function fillProfileForm(learner) {
 // ---------- 2-4. Gaps, path, progress ----------
 
 async function showLearner(learner, change) {
+  // Another learner, or a replanned path, makes cached study answers stale.
+  if (state.learner?.id !== learner.id || change || learner.change) {
+    state.studyCache.clear();
+    state.studyGeneration += 1;
+    if (state.learner?.id !== learner.id) state.openStudy = null;
+  }
   state.learner = learner;
+  if (state.openStudy && !learner.path.steps.some((s) => s.id === state.openStudy)) state.openStudy = null;
   $('#plan').classList.remove('hidden');
   fillProfileForm(learner);
   const gaps = await api(`/api/learners/${learner.id}/gaps`);
@@ -230,7 +243,13 @@ function renderPath(learner) {
       if (step.transferFrom) meta.append(el('span', { class: 'badge transfer' }, `you know ${step.transferFrom}`));
       const badges = { in_progress: '▶ in progress', done: '✓ done', skipped: 'skipped' };
       if (step.status !== 'todo') meta.append(el('span', { class: `badge status-${step.status}` }, badges[step.status]));
+      const ticked = step.topicsDone?.length ?? 0;
+      if (ticked > 0) meta.append(el('span', { class: 'badge' }, `📖 ${ticked} topic${ticked === 1 ? '' : 's'} studied`));
       const buttons = el('div', { class: 'buttons' });
+      const studyOpen = state.openStudy === step.id;
+      const studyButton = el('button', { class: 'study-toggle', 'aria-expanded': String(studyOpen) }, studyOpen ? '📖 Hide' : '📖 What to study');
+      studyButton.addEventListener('click', () => toggleStudy(step.id));
+      buttons.append(studyButton);
       const actions = step.status === 'done' || step.status === 'skipped'
         ? [['todo', '↺ Undo']]
         : [step.status === 'in_progress' ? ['todo', '⏸ Pause'] : ['in_progress', '▶ Start'], ['done', '✓ Done'], ['skipped', 'Skip']];
@@ -240,9 +259,12 @@ function renderPath(learner) {
         buttons.append(b);
       }
       const isNext = progress.next && progress.next.id === step.id;
-      return el('li', { class: `step ${step.status}${isNext ? ' next' : ''}` }, el('div', {}, el('div', { class: 'name' }, step.skillName), meta), buttons);
+      const li = el('li', { class: `step ${step.status}${isNext ? ' next' : ''}` }, el('div', {}, el('div', { class: 'name' }, step.skillName), meta), buttons);
+      if (studyOpen) li.append(el('div', { class: 'study', id: `study-${step.id}` }, 'Loading what to study…'));
+      return li;
     }),
   );
+  if (state.openStudy) void loadStudy(state.openStudy, false);
 }
 
 function renderProgress(learner, change) {
@@ -260,6 +282,89 @@ function renderProgress(learner, change) {
     box.textContent = `Path updated. Added: ${change.added.join(', ') || 'none'}. Dropped: ${change.removed.join(', ') || 'none'}. Your finished steps were kept.`;
   } else {
     box.classList.add('hidden');
+  }
+}
+
+// ---------- What to study (agent + curated guide) ----------
+
+async function toggleStudy(stepId) {
+  state.openStudy = state.openStudy === stepId ? null : stepId;
+  renderPath(state.learner);
+}
+
+/** Fills the open study panel. Uses the cached answer unless `refresh` asks the agent again. */
+async function loadStudy(stepId, refresh) {
+  const generation = state.studyGeneration;
+  const learnerId = state.learner.id;
+  const cached = refresh ? undefined : state.studyCache.get(stepId);
+  if (cached) return renderStudy(stepId, cached);
+  const key = `${generation}:${stepId}`;
+  if (state.studyLoading.has(key)) return; // already asking; that answer will render
+  state.studyLoading.add(key);
+  try {
+    const study = await api(`/api/learners/${encodeURIComponent(learnerId)}/steps/${encodeURIComponent(stepId)}/study`, { method: 'POST', agent: true });
+    // A learner switch or replan while we waited makes this answer stale: drop it.
+    if (generation !== state.studyGeneration || learnerId !== state.learner?.id) return;
+    state.studyCache.set(stepId, study);
+    renderStudy(stepId, study);
+  } catch (error) {
+    alertError(error);
+  } finally {
+    state.studyLoading.delete(key);
+  }
+}
+
+function renderStudy(stepId, { value, meta }) {
+  const box = document.getElementById(`study-${stepId}`);
+  if (!box) return;
+  const step = state.learner.path.steps.find((s) => s.id === stepId);
+  const done = new Set(step?.topicsDone ?? []);
+  const { plan } = value;
+  const list = el(
+    'ul',
+    { class: 'topics' },
+    ...plan.topics.map((topic) => {
+      const checkbox = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', class: 'topic-check' }));
+      checkbox.checked = done.has(topic.title);
+      checkbox.addEventListener('change', () => tickTopic(stepId, topic.title, checkbox.checked));
+      return el(
+        'li',
+        {},
+        el('label', {}, checkbox, el('span', {}, topic.title), el('span', { class: 'badge' }, `level ${topic.level}`)),
+        ...(topic.tip ? [el('div', { class: 'tip' }, `💡 ${topic.tip}`)] : []),
+      );
+    }),
+  );
+  const again = el('button', { class: 'ghost' }, '↻ Ask again');
+  again.addEventListener('click', () => {
+    box.textContent = 'Asking the agent…';
+    void loadStudy(stepId, true);
+  });
+  box.replaceChildren(
+    sourceBanner(meta),
+    ...(value.intro ? [el('p', {}, value.intro)] : []),
+    el('h4', {}, `Topics for level ${plan.fromLevel} → ${plan.toLevel}`),
+    list,
+    el('h4', {}, 'Prove it'),
+    el('p', {}, `🛠️ ${plan.project}`),
+    el(
+      'div',
+      { class: 'study-actions' },
+      ...(plan.docsUrl ? [el('a', { href: plan.docsUrl, target: '_blank', rel: 'noopener noreferrer' }, '📚 Official docs ↗')] : []),
+      again,
+    ),
+  );
+}
+
+/** Ticks run one at a time: checkboxes are disabled until the server has answered. */
+async function tickTopic(stepId, topic, done) {
+  for (const c of document.querySelectorAll('.topic-check')) /** @type {HTMLInputElement} */ (c).disabled = true;
+  try {
+    const learner = await api(`/api/learners/${encodeURIComponent(state.learner.id)}/steps/${encodeURIComponent(stepId)}/topics`, { method: 'PUT', body: { topic, done } });
+    await showLearner(learner);
+  } catch (error) {
+    alertError(error);
+    void loadStudy(stepId, false); // redraw the panel from the last known state
   }
 }
 
