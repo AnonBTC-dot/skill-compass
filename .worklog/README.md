@@ -6,7 +6,7 @@ Keep it short: a few lines per field is enough. Don't put your name or other per
 
 ## Linking decisions to your git history
 
-Each decision has an ID `Dn`, is logged in the same commit as its first code, and every commit that carries it out ends with a `Decision: Dn` trailer. History is never squashed, rebased or force-pushed. Check with `git log --grep="Decision: D4" --oneline`.
+Each decision has an ID `Dn`, is logged in the same commit as its first code, and every commit that carries it out ends with a `Decision: Dn` trailer. History is never squashed, rebased or force-pushed. Check with `git log --grep="Decision: D4" --oneline`. One exception: on day 3 a session-log export leaked personal and unrelated client details, so the two commits that added and removed it were cut from `main` with one force-push; nothing else was rewritten.
 
 ## About your build
 
