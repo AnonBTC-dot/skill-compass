@@ -14,6 +14,8 @@ Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 **Stack: TypeScript on Node.js 22 LTS** (Fastify 5, zod, Vitest).
 
+**Demo video (under 3 minutes):** [watch on Google Drive](https://drive.google.com/file/d/1pcmaElUpC_A6nbrdGbTBxzE_6d8zyrqF/view?usp=sharing)
+
 - [Core capabilities](#core-capabilities)
 - [Run it locally](#run-it-locally)
 - [The LLM: what it does and how to set it up](#the-llm-what-it-does-and-how-to-set-it-up)
