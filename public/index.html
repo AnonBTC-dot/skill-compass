@@ -66,7 +66,10 @@
             <select name="role" id="role-select"></select>
           </div>
           <div data-panel="stack" class="panel hidden">
-            <input id="stack-input" list="skill-names" placeholder="Type a skill and press Enter" />
+            <div class="row">
+              <input id="stack-input" list="skill-names" placeholder="Pick a skill, e.g. Docker" />
+              <button type="button" id="add-stack-skill" class="ghost">+ Add</button>
+            </div>
             <div id="stack-chips" class="chips"></div>
           </div>
           <div data-panel="text" class="panel hidden">

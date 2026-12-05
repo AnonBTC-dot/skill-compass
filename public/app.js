@@ -107,9 +107,26 @@ function renderStackChips() {
   );
 }
 
+/** Moves whatever is typed in the stack box into the goal skills. */
+function addPendingStackSkill() {
+  const input = /** @type {HTMLInputElement} */ ($('#stack-input'));
+  const name = input.value.trim();
+  if (!name) return;
+  if (!state.stackSkills.includes(name)) state.stackSkills.push(name);
+  input.value = '';
+  renderStackChips();
+}
+
 function readGoal() {
+  if (state.goalKind === 'stack') addPendingStackSkill();
   if (state.goalKind === 'role') return { kind: 'role', roleId: /** @type {HTMLSelectElement} */ ($('#role-select')).value };
-  if (state.stackSkills.length === 0) throw new Error('Add at least one goal skill');
+  if (state.stackSkills.length === 0) {
+    throw new Error(
+      state.goalKind === 'stack'
+        ? 'Pick at least one skill for your stack (choose it from the list or press Enter).'
+        : 'Paste a job posting and press "Extract skills with the agent" first.',
+    );
+  }
   if (state.goalKind === 'text') {
     const description = /** @type {HTMLTextAreaElement} */ ($('#goal-text')).value.trim().slice(0, 2000) || 'Project';
     return { kind: 'project', description, skills: state.stackSkills };
@@ -358,13 +375,17 @@ async function init() {
   $('#add-skill').addEventListener('click', () => addSkillRow());
   for (const tab of document.querySelectorAll('.tab')) tab.addEventListener('click', () => setGoalKind(tab.getAttribute('data-goal') ?? 'role'));
   $('#stack-input').addEventListener('keydown', (event) => {
-    const input = /** @type {HTMLInputElement} */ (event.target);
-    if (/** @type {KeyboardEvent} */ (event).key !== 'Enter' || !input.value.trim()) return;
+    if (/** @type {KeyboardEvent} */ (event).key !== 'Enter') return;
     event.preventDefault();
-    if (!state.stackSkills.includes(input.value.trim())) state.stackSkills.push(input.value.trim());
-    input.value = '';
-    renderStackChips();
+    addPendingStackSkill();
   });
+  // Picking a suggestion from the list is not a keystroke: browsers fire a plain `input`
+  // event or one with inputType 'insertReplacementText'. Add it right away. (Not on `change`:
+  // that fires on blur, and the chip appearing would move the Build button under the click.)
+  $('#stack-input').addEventListener('input', (event) => {
+    if (!(event instanceof InputEvent) || event.inputType === 'insertReplacementText') addPendingStackSkill();
+  });
+  $('#add-stack-skill').addEventListener('click', addPendingStackSkill);
   $('#extract').addEventListener('click', extractGoal);
   $('#profile-form').addEventListener('submit', saveProfile);
   $('#add-gap').addEventListener('submit', (event) => {
