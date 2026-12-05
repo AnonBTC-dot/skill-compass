@@ -1137,6 +1137,235 @@ textarea {
   text-decoration: none;
 }
 
+/* ---------- Pace chart ---------- */
+
+:root {
+  /* Validated with the dataviz palette checks: CVD and normal-vision separation, contrast,
+     lightness band; dark steps are chosen for the dark surface, not flipped. */
+  --series-now: light-dark(#2f5bea, #6f8ff5);
+  --series-if: light-dark(#e8590c, #f2611f);
+  --grid: light-dark(#e6ebe6, #1d2c25);
+}
+.pace {
+  margin-bottom: 28px;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.pace .section-head {
+  margin-bottom: 8px;
+}
+#pace-summary b {
+  color: var(--ink);
+}
+.whatif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+.whatif input[type='range'] {
+  width: min(220px, 100%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--series-if);
+}
+.whatif output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 9ch;
+}
+.pace-delta {
+  color: var(--muted);
+}
+.pace-delta b {
+  color: var(--ink);
+}
+.whatif .btn {
+  margin-left: auto;
+}
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-legend i {
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+}
+.chart {
+  position: relative;
+  height: 240px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chart .gridline {
+  stroke: var(--grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.chart .tick {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.chart .series {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart .series.now {
+  stroke: var(--series-now);
+}
+.chart .series.if {
+  stroke: var(--series-if);
+}
+.chart .wash {
+  fill: var(--series-now);
+  opacity: 0.1;
+}
+.chart .milestone {
+  fill: var(--series-now);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart .milestone.done {
+  fill: var(--muted);
+}
+.chart .hover-dot.now {
+  fill: var(--series-now);
+}
+.chart .hover-dot.if {
+  fill: var(--series-if);
+}
+.chart .end-label {
+  /* A halo in the surface colour keeps the label readable where it crosses a line. */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chart .end-label.sub {
+  fill: var(--muted);
+  font-weight: 400;
+}
+.chart .crosshair {
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+  opacity: 0;
+}
+.chart .hover-dot {
+  stroke: var(--bg);
+  stroke-width: 2;
+  opacity: 0;
+}
+.chart.hovering .crosshair,
+.chart.hovering .hover-dot {
+  opacity: 1;
+}
+.chart .draw {
+  stroke-dasharray: var(--len) var(--len);
+  stroke-dashoffset: var(--len);
+  animation: draw-line 1.1s var(--ease) forwards;
+}
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.chart-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  min-width: 180px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.chart.hovering .chart-tip {
+  opacity: 1;
+}
+.chart-tip .tip-date {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.chart-tip .tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-tip .tip-row i {
+  width: 12px;
+  height: 2px;
+}
+.chart-tip .tip-row b {
+  font-variant-numeric: tabular-nums;
+}
+.chart-tip .tip-step {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.chart-table {
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+.chart-table summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.chart-table th,
+.chart-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.chart-table td:nth-child(n + 2) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Celebration */
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
 /* Quiz */
 .quiz {
   margin-top: 18px;

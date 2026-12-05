@@ -62,6 +62,9 @@ const state = {
   chatBusy: false,
   /** @type {{ stepId: string, learnerId: string, sheet: any, meta: any, picks: number[], submitted: number[] | null, result: any } | null} Open quiz, kept across redraws. */
   quiz: null,
+  /** @type {number | null} Daily minutes in the "what if" slider. */
+  paceMinutes: null,
+  paceTouched: false,
 };
 
 async function api(path, { method = 'GET', body, agent = false } = /** @type {any} */ ({})) {
@@ -252,7 +255,12 @@ async function showLearner(learner, change) {
   }
   state.learner = learner;
   if (state.openStudy && !learner.path.steps.some((s) => s.id === state.openStudy)) state.openStudy = null;
-  for (const id of ['#plan', '#gaps-card', '#agent-card', '#stats', '#progress-track']) $(id).classList.remove('hidden');
+  for (const id of ['#plan', '#pace', '#gaps-card', '#agent-card', '#stats', '#progress-track']) $(id).classList.remove('hidden');
+  // The slider starts at the saved pace; it only differs while the user is comparing.
+  if (otherLearner || !state.paceTouched) {
+    state.paceMinutes = learner.minutesPerDay;
+    state.paceTouched = false;
+  }
   $('#empty').classList.add('hidden');
   // Refill the form only for a new learner or a saved profile, so ticking a topic or a step
   // never wipes edits the user has not saved yet.
@@ -261,6 +269,7 @@ async function showLearner(learner, change) {
   renderGaps(gaps);
   renderPath(learner);
   renderProgress(learner, change ?? learner.change);
+  renderPace(otherLearner || Boolean(change ?? learner.change));
   drawRouteMap(true);
   renderDebateOptions(learner);
   if (otherLearner) {
@@ -373,6 +382,10 @@ function renderPath(learner) {
       return el('li', { class: cls, style: `--i:${i}` }, el('span', { class: 'node', 'aria-hidden': 'true' }), card);
     }),
   );
+  if (state.justDone && path.steps.find((s) => s.id === state.justDone)?.status === 'done') {
+    const node = route.querySelector('.step.just-done .node');
+    if (node) celebrate(node.getBoundingClientRect());
+  }
   state.justDone = null;
   if (state.openStudy) void loadStudy(state.openStudy, false);
   if (focusKey) /** @type {HTMLElement | null} */ (document.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`))?.focus();
@@ -653,6 +666,263 @@ function renderStudy(stepId, { value, meta }) {
   if (refocus) /** @type {HTMLElement | null} */ (box.querySelector(`[data-focus="${CSS.escape(refocus)}"]`))?.focus();
 }
 
+// ---------- Pace: when you'll finish, and what if you studied more ----------
+
+const DAY_MS = 86_400_000;
+
+/** Open steps along the path, with the day each one is finished at a daily budget. */
+function paceModel(steps, /** @type {number} */ rawMinutes) {
+  const minutes = Math.max(1, rawMinutes);
+  const open = steps.filter((/** @type {any} */ s) => s.status !== 'done' && s.status !== 'skipped');
+  const total = open.reduce((/** @type {number} */ sum, /** @type {any} */ s) => sum + s.estimatedHours, 0);
+  let acc = 0;
+  const milestones = open.map((/** @type {any} */ step) => {
+    acc += step.estimatedHours;
+    return { step, hoursLeft: total - acc, day: (acc * 60) / minutes };
+  });
+  return { minutes, total, days: (total * 60) / minutes, milestones };
+}
+
+/** The calendar date `day` days from today (calendar days, so daylight saving never skips one). */
+const fmtDate = (/** @type {number} */ day, /** @type {Intl.DateTimeFormatOptions} */ opts = { day: 'numeric', month: 'short', year: 'numeric' }) => {
+  const date = new Date();
+  date.setDate(date.getDate() + Math.ceil(day));
+  return date.toLocaleDateString(undefined, opts);
+};
+const plural = (/** @type {number} */ n, /** @type {string} */ word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** A round step for about `count` ticks: 1, 2, 5 times a power of ten. */
+function niceStep(/** @type {number} */ span, count = 4) {
+  const raw = span / count;
+  const pow = 10 ** Math.floor(Math.log10(raw || 1));
+  return ([1, 2, 5, 10].find((m) => m * pow >= raw) ?? 10) * pow;
+}
+
+function renderPace(/** @type {boolean} */ animate = false, chartOnly = false) {
+  const learner = state.learner;
+  if (!learner) return;
+  const minutesNow = learner.minutesPerDay;
+  const minutesIf = state.paceMinutes ?? minutesNow;
+  const now = paceModel(learner.path.steps, minutesNow);
+  const whatIf = minutesIf === minutesNow ? null : paceModel(learner.path.steps, minutesIf);
+  if (chartOnly) return drawPaceChart(now, whatIf, false);
+
+  const slider = /** @type {HTMLInputElement} */ ($('#pace-minutes'));
+  // The slider covers every pace the API accepts, so it can always return to "now".
+  slider.min = '5';
+  slider.max = String(Math.max(240, minutesNow));
+  slider.step = minutesNow % 5 === 0 ? '5' : '1';
+  if (Number(slider.value) !== minutesIf) slider.value = String(minutesIf);
+  slider.setAttribute('aria-valuetext', `${minutesIf} minutes a day`);
+  $('#pace-minutes-out').textContent = `${minutesIf} min a day`;
+  const summary = $('#pace-summary');
+  if (now.total === 0) {
+    summary.replaceChildren('Every step is finished. Time to pick a new goal.');
+  } else {
+    summary.replaceChildren(`At ${minutesNow} minutes a day you finish on `, el('b', {}, fmtDate(now.days)), `, in ${plural(Math.ceil(now.days), 'day')}.`);
+  }
+  const delta = $('#pace-delta');
+  if (whatIf && now.total > 0) {
+    const diff = Math.ceil(now.days) - Math.ceil(whatIf.days);
+    delta.replaceChildren('Finish on ', el('b', {}, fmtDate(whatIf.days)), diff > 0 ? `, ${plural(diff, 'day')} sooner` : diff < 0 ? `, ${plural(-diff, 'day')} later` : ', same day');
+  } else delta.replaceChildren(now.total > 0 ? 'Move the slider to compare.' : '');
+  $('#pace-save').classList.toggle('hidden', !whatIf);
+  $('#pace-th-if').classList.toggle('hidden', !whatIf);
+
+  $('#pace-legend').replaceChildren(
+    ...(whatIf
+      ? [
+          el('span', {}, el('i', { style: 'background: var(--series-now)' }), `Now, ${minutesNow} min a day`),
+          el('span', {}, el('i', { style: 'background: var(--series-if)' }), `What if, ${minutesIf} min a day`),
+        ]
+      : []),
+  );
+  $('#pace-table').replaceChildren(
+    ...now.milestones.map((m, i) =>
+      el('tr', {}, el('td', {}, m.step.skillName), el('td', {}, String(m.step.estimatedHours)), el('td', {}, fmtDate(m.day)), ...(whatIf ? [el('td', {}, fmtDate(whatIf.milestones[i]?.day ?? 0))] : [])),
+    ),
+  );
+  drawPaceChart(now, whatIf, animate);
+}
+
+function drawPaceChart(now, whatIf, /** @type {boolean} */ animate) {
+  const box = $('#pace-chart');
+  box.classList.remove('hovering');
+  const width = box.clientWidth;
+  const height = box.clientHeight;
+  if (width === 0 || now.total === 0) {
+    box.tabIndex = -1;
+    box.onfocus = box.onblur = box.onkeydown = null;
+    return box.replaceChildren();
+  }
+  const pad = { top: 26, right: 16, bottom: 26, left: 40 };
+  const maxDays = Math.max(now.days, whatIf?.days ?? 0, 1);
+  const x = (/** @type {number} */ day) => pad.left + (day / maxDays) * (width - pad.left - pad.right);
+  const y = (/** @type {number} */ hours) => pad.top + (1 - hours / now.total) * (height - pad.top - pad.bottom);
+  const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `Hours left by date. ${$('#pace-summary').textContent}` });
+
+  const yStep = niceStep(now.total);
+  for (let h = 0; h <= now.total + 1e-9; h += yStep) {
+    root.append(svg('line', { class: 'gridline', x1: pad.left, x2: width - pad.right, y1: Math.round(y(h)) + 0.5, y2: Math.round(y(h)) + 0.5 }));
+    const label = svg('text', { class: 'tick', x: pad.left - 8, y: y(h) + 4, 'text-anchor': 'end' });
+    label.textContent = h === 0 ? '0 h' : String(h);
+    root.append(label);
+  }
+  const ticks = width < 480 ? 3 : 5;
+  const long = maxDays > 300;
+  for (let i = 0; i <= ticks; i++) {
+    const day = (maxDays * i) / ticks;
+    const label = svg('text', { class: 'tick', x: x(day), y: height - 6, 'text-anchor': i === 0 ? 'start' : i === ticks ? 'end' : 'middle' });
+    label.textContent = i === 0 ? 'Today' : fmtDate(day, long ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric' });
+    root.append(label);
+  }
+
+  const line = (/** @type {any} */ model) => `M${x(0)},${y(model.total)} L${x(model.days)},${y(0)}`;
+  root.append(svg('path', { class: 'wash', d: `M${x(0)},${y(now.total)} L${x(now.days)},${y(0)} L${x(0)},${y(0)} Z` }));
+  const nowPath = svg('path', { class: `series now${animate ? ' draw' : ''}`, d: line(now) });
+  root.append(nowPath);
+  if (whatIf) root.append(svg('path', { class: 'series if', d: line(whatIf) }));
+  for (const m of now.milestones) {
+    const dot = svg('circle', { class: 'milestone', cx: x(m.day), cy: y(m.hoursLeft), r: 4 });
+    const title = svg('title');
+    title.textContent = `${m.step.skillName} done by ${fmtDate(m.day)}`;
+    dot.append(title);
+    root.append(dot);
+  }
+
+  // Finish labels at the line ends, only when they do not collide.
+  const ends = [{ model: now, cls: '' }, ...(whatIf ? [{ model: whatIf, cls: '' }] : [])];
+  const apart = !whatIf || Math.abs(x(now.days) - x(whatIf.days)) > 120;
+  for (const [i, { model }] of ends.entries()) {
+    if (!apart && i === 0) continue;
+    const ex = x(model.days);
+    const anchor = ex > width - 90 ? 'end' : 'middle';
+    const label = svg('text', { class: 'end-label', x: ex, y: y(0) - 12, 'text-anchor': anchor });
+    label.textContent = fmtDate(model.days, { month: 'short', day: 'numeric', year: 'numeric' });
+    root.append(label);
+  }
+
+  // Hover layer: a crosshair that snaps to whole days, and one tooltip for every series.
+  const cross = svg('line', { class: 'crosshair', y1: pad.top, y2: height - pad.bottom });
+  const dotNow = svg('circle', { class: 'hover-dot now', r: 5 });
+  const dotIf = svg('circle', { class: 'hover-dot if', r: 5 });
+  root.append(cross, dotNow, ...(whatIf ? [dotIf] : []));
+  const tip = el('div', { class: 'chart-tip', role: 'presentation' });
+  const hoursAt = (/** @type {any} */ model, /** @type {number} */ day) => Math.max(0, model.total - (day * model.minutes) / 60);
+  const show = (/** @type {number} */ day) => {
+    const d = Math.max(0, Math.min(Math.round(maxDays), Math.round(day)));
+    const cx = x(d);
+    cross.setAttribute('x1', String(cx));
+    cross.setAttribute('x2', String(cx));
+    dotNow.setAttribute('cx', String(cx));
+    dotNow.setAttribute('cy', String(y(hoursAt(now, d))));
+    if (whatIf) {
+      dotIf.setAttribute('cx', String(cx));
+      dotIf.setAttribute('cy', String(y(hoursAt(whatIf, d))));
+    }
+    const studying = now.milestones.find((/** @type {any} */ m) => m.day >= d)?.step.skillName;
+    const row = (/** @type {string} */ color, /** @type {any} */ model, /** @type {string} */ name) =>
+      el('div', { class: 'tip-row' }, el('i', { style: `background: ${color}` }), el('b', {}, `${Math.round(hoursAt(model, d))} h left`), el('span', {}, name));
+    tip.replaceChildren(
+      el('div', { class: 'tip-date' }, d === 0 ? 'Today' : fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })),
+      row('var(--series-now)', now, whatIf ? 'now' : ''),
+      ...(whatIf ? [row('var(--series-if)', whatIf, 'what if')] : []),
+      ...(studying && hoursAt(now, d) > 0 ? [el('div', { class: 'tip-step' }, `Studying ${studying}`)] : []),
+    );
+    const left = Math.min(width - 190, Math.max(0, cx + 12));
+    tip.style.transform = `translate(${left}px, ${pad.top}px)`;
+    box.classList.add('hovering');
+    return tip.textContent ?? '';
+  };
+  const dayAt = (/** @type {number} */ px) => ((px - pad.left) / (width - pad.left - pad.right)) * maxDays;
+  root.addEventListener('pointermove', (event) => show(dayAt(event.clientX - root.getBoundingClientRect().left)));
+  root.addEventListener('pointerleave', () => box.classList.remove('hovering'));
+  // Keyboard: focus the chart, then arrows move a week (shift: a month), Home and End jump.
+  // A hidden live region reads out what the tooltip shows.
+  let focusDay = 0;
+  const say = (/** @type {string} */ text) => {
+    $('#pace-announce').textContent = text;
+  };
+  box.tabIndex = 0;
+  box.onfocus = () => say(show(focusDay));
+  box.onblur = () => box.classList.remove('hovering');
+  box.onkeydown = (event) => {
+    const stepDays = event.shiftKey ? 30 : 7;
+    if (event.key === 'ArrowRight') focusDay = Math.min(maxDays, focusDay + stepDays);
+    else if (event.key === 'ArrowLeft') focusDay = Math.max(0, focusDay - stepDays);
+    else if (event.key === 'Home') focusDay = 0;
+    else if (event.key === 'End') focusDay = maxDays;
+    else return;
+    event.preventDefault();
+    say(show(focusDay));
+  };
+  box.replaceChildren(root, tip);
+  if (animate) {
+    const len = nowPath.getTotalLength();
+    nowPath.style.setProperty('--len', String(Math.ceil(len)));
+  }
+}
+
+async function savePace() {
+  const minutesPerDay = state.paceMinutes;
+  if (!state.learner || minutesPerDay === null) return;
+  await busy(/** @type {HTMLButtonElement} */ ($('#pace-save')), async () => {
+    const learner = await api(`/api/learners/${encodeURIComponent(state.learner.id)}`, { method: 'PATCH', body: { minutesPerDay } });
+    /** @type {HTMLInputElement} */ (/** @type {HTMLFormElement} */ ($('#profile-form')).elements.namedItem('minutes')).value = String(minutesPerDay);
+    state.paceTouched = false;
+    toast(`Saved: ${minutesPerDay} minutes a day.`);
+    await showLearner(learner);
+  });
+}
+
+// ---------- Celebration ----------
+
+/** A short confetti burst from a point; skipped when the user prefers reduced motion. */
+function celebrate(/** @type {DOMRect} */ from) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = /** @type {HTMLCanvasElement} */ (el('canvas', { class: 'confetti', 'aria-hidden': 'true' }));
+  const ratio = devicePixelRatio || 1;
+  canvas.width = innerWidth * ratio;
+  canvas.height = innerHeight * ratio;
+  document.body.append(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas.remove();
+  ctx.scale(ratio, ratio);
+  const colors = ['#ff6a2b', '#1f8f5c', '#2f5bea', '#f0b44c'];
+  const ox = from.left + from.width / 2;
+  const oy = from.top + from.height / 2;
+  const bits = Array.from({ length: 90 }, (_, i) => {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 3 + Math.random() * 6;
+    return { x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4, size: 4 + Math.random() * 5, spin: Math.random() * 6, color: colors[i % colors.length] ?? '#ff6a2b' };
+  });
+  const started = performance.now();
+  let last = started;
+  const frame = (/** @type {number} */ t) => {
+    const age = (t - started) / 1000;
+    // Physics per elapsed time (in 60 Hz frames), so 120 Hz screens are not twice as fast.
+    const k = Math.min(3, (t - last) / (1000 / 60));
+    last = t;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.globalAlpha = Math.max(0, 1 - age / 1.3);
+    for (const b of bits) {
+      b.vy += 0.25 * k;
+      b.vx *= 0.98 ** k;
+      b.x += b.vx * k;
+      b.y += b.vy * k;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.spin * age);
+      ctx.fillStyle = b.color;
+      ctx.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
+      ctx.restore();
+    }
+    if (age < 1.3) requestAnimationFrame(frame);
+    else canvas.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
 // ---------- Quiz: verify a step ----------
 
 function quizButton(/** @type {string} */ stepId) {
@@ -776,6 +1046,7 @@ async function setStatus(stepId, status) {
     const learner = await api(`/api/learners/${encodeURIComponent(state.learner.id)}/steps/${encodeURIComponent(stepId)}`, { method: 'PUT', body: { status } });
     await showLearner(learner);
   } catch (error) {
+    state.justDone = null;
     alertError(error);
   }
 }
@@ -1161,6 +1432,25 @@ function wireEvents() {
     if (/** @type {KeyboardEvent} */ (event).key === 'Escape') setMonitorOpen(false);
   });
   $('#debate').addEventListener('submit', debate);
+  $('#pace-minutes').addEventListener('input', (event) => {
+    state.paceMinutes = Number(/** @type {HTMLInputElement} */ (event.target).value);
+    state.paceTouched = state.paceMinutes !== state.learner?.minutesPerDay;
+    renderPace();
+  });
+  // Announce the result once the slider is let go, not on every step of a drag.
+  $('#pace-minutes').addEventListener('change', () => {
+    $('#pace-announce').textContent = $('#pace-delta').textContent ?? '';
+  });
+  $('#pace-save').addEventListener('click', savePace);
+  // Redraw only the chart, and only when the width really changed (not on first layout).
+  let paceWidth = 0;
+  new ResizeObserver(([entry]) => {
+    const width = Math.round(entry?.contentRect.width ?? 0);
+    if (width === paceWidth) return;
+    const first = paceWidth === 0;
+    paceWidth = width;
+    if (!first) renderPace(false, true);
+  }).observe($('#pace-chart'));
   $('#chat-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const input = /** @type {HTMLInputElement} */ ($('#chat-input'));

@@ -31,3 +31,5 @@ All notable changes to this project are documented here. The format follows
   and passing marks the step done (D14).
 - Exports: the path as a Markdown checklist, and open steps as daily study blocks in an
   iCalendar file for any calendar app (D14).
+- "When you'll finish" chart: hours left by date with a milestone per step, and a what-if
+  slider for daily minutes that can be saved; confetti when a step is done (D13).

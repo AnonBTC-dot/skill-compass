@@ -230,6 +230,47 @@
       </aside>
 
       <div class="main-col">
+        <section id="pace" class="pace hidden" aria-labelledby="pace-title">
+          <header class="section-head">
+            <div>
+              <h2 id="pace-title">When you'll finish</h2>
+              <p id="pace-summary"></p>
+            </div>
+          </header>
+          <div class="whatif">
+            <label for="pace-minutes">What if I study</label>
+            <input id="pace-minutes" type="range" min="5" max="240" step="5" value="30" />
+            <output id="pace-minutes-out" for="pace-minutes">30 min a day</output>
+            <span id="pace-delta" class="pace-delta"></span>
+            <button id="pace-save" class="btn small primary hidden" type="button">
+              Use this pace
+            </button>
+          </div>
+          <div id="pace-legend" class="chart-legend"></div>
+          <div
+            id="pace-chart"
+            class="chart"
+            role="group"
+            aria-label="Hours left by date. Use the arrow keys to move through the dates."
+            aria-describedby="pace-summary"
+          ></div>
+          <p id="pace-announce" class="sr-only" aria-live="polite"></p>
+          <details class="chart-table">
+            <summary>Show as a table</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Step</th>
+                  <th scope="col">Hours</th>
+                  <th scope="col" id="pace-th-now">Done by (now)</th>
+                  <th scope="col" id="pace-th-if">Done by (what if)</th>
+                </tr>
+              </thead>
+              <tbody id="pace-table"></tbody>
+            </table>
+          </details>
+        </section>
+
         <section id="plan" class="hidden" aria-labelledby="path-title">
           <header class="section-head">
             <div>
