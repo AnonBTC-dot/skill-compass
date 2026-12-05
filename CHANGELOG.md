@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- UI type and texture: Fraunces and Public Sans, hero figures as a trail sign, contour lines and
+  grain on the map band, trail-blaze step markers.
+
 ### Added
 
 - Skill graph domain model loaded and validated from the starter-kit `skills.json`.

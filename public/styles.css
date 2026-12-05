@@ -3,7 +3,10 @@
    PICTURE the route drawn large in the hero, stations filled as you walk it
    COLOUR forest green ground for the map, white working area, trail orange marks "you are here",
           moss green for done, amber for the fallback
-   TYPE   Space Grotesk for headings and figures, Inter for text
+   TYPE   Fraunces (a soft, old-style serif, like park signage) for headings and figures,
+          Public Sans (the US government's plain workhorse) for text; no Inter, no Space Grotesk
+   TEXTURE topographic contour lines and paper grain on the map band, a routed trail sign
+          for the hero figures, painted blazes for step markers
    LAYOUT laptop: map band on top, profile and gaps on the left, the route on the right;
           phone: title, map, then everything in one column */
 
@@ -30,7 +33,10 @@
   --muted: light-dark(#56675d, #95a99d);
   --radius: 14px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --body: 'Public Sans', system-ui, sans-serif;
+  --sign: light-dark(#f4ecd8, #ece1c4);
+  --sign-ink: #1d3a2c;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -50,10 +56,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font:
-    16px/1.55 'Inter',
-    system-ui,
-    sans-serif;
+  font: 16px/1.55 var(--body);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -113,6 +116,27 @@ a {
   color: var(--forest-ink);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+/* Contour lines, like a topographic map, then paper grain on top. Both sit behind the content. */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420' fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath d='M-20 330c90-40 150-10 230-50s120-120 210-120 140 60 240 40'/%3E%3Cpath d='M-20 360c100-30 160 0 250-40s130-120 220-110 130 70 210 60'/%3E%3Cpath d='M-20 300c80-50 140-30 210-70s110-130 200-140 160 50 270 20'/%3E%3Cpath d='M-20 390c110-20 180 10 270-20s150-100 230-90 110 50 180 50'/%3E%3Cpath d='M-20 260c70-60 130-50 190-90s100-130 190-150 170 30 300 0'/%3E%3Cpath d='M380 170c30-30 80-30 100 0s-20 60-60 55-60-30-40-55z'/%3E%3Cpath d='M395 172c20-15 55-15 65 2s-15 35-40 32-38-18-25-34z'/%3E%3Cpath d='M-20 220c60-60 120-70 170-110s90-120 170-150'/%3E%3C/svg%3E")
+    0 0 / 640px 420px;
+  opacity: 0.09;
+  mask-image: linear-gradient(100deg, transparent 5%, #000 55%);
+}
+.hero::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
 }
 .top {
   display: flex;
@@ -215,28 +239,70 @@ a {
 }
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 22px 0 14px;
 }
-.stats div {
-  border-left: 2px solid color-mix(in srgb, #ffffff 25%, transparent);
-  padding-left: 12px;
+/* The hero figures read like a routed wooden trail sign: arrow-shaped board, place on the
+   left, distance on the right, a dotted leader in between. Not a row of big numbers. */
+.trail-sign {
+  position: relative;
+  max-width: 400px;
+  gap: 0;
+  padding: 14px 44px 14px 18px;
+  background:
+    repeating-linear-gradient(
+      178deg,
+      transparent 0 9px,
+      color-mix(in srgb, var(--sign-ink) 4%, transparent) 9px 10px
+    ),
+    var(--sign);
+  color: var(--sign-ink);
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%);
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--sign-ink) 14%, transparent);
+  transform: rotate(-1.2deg);
+  transform-origin: left center;
+  animation: sign-swing 0.9s var(--ease) both;
 }
-.stats dt {
-  font-size: 0.8rem;
-  color: var(--forest-muted);
+.trail-sign div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 3px;
 }
-.stats dd {
-  margin: 2px 0 0;
-  font: 700 clamp(1.6rem, 3vw, 2.3rem) / 1 var(--display);
-  font-variant-numeric: tabular-nums;
+.trail-sign div + div {
+  border-top: 1px solid color-mix(in srgb, var(--sign-ink) 14%, transparent);
+}
+.trail-sign dt {
+  font: 600 0.78rem var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
-.stats small {
-  font-size: 0.55em;
-  margin-left: 2px;
-  color: var(--forest-muted);
+.trail-sign div::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 2px dotted color-mix(in srgb, var(--sign-ink) 35%, transparent);
+  translate: 0 -4px;
+}
+.trail-sign dd {
+  order: 2;
+  margin: 0;
+  font: 700 1.45rem / 1.1 var(--display);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.trail-sign small {
+  font-size: 0.7em;
+  margin-left: 1px;
+  opacity: 0.7;
+}
+@keyframes sign-swing {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) translateY(6px);
+  }
 }
 .progress-track {
   height: 6px;
@@ -281,10 +347,7 @@ a {
   overflow: visible;
 }
 .route-map text {
-  font:
-    500 12.5px 'Inter',
-    system-ui,
-    sans-serif;
+  font: 500 12.5px var(--body);
   fill: var(--forest-ink);
   paint-order: stroke;
   stroke: var(--forest);
@@ -488,10 +551,7 @@ textarea {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font:
-    500 0.88rem 'Inter',
-    system-ui,
-    sans-serif;
+  font: 500 0.88rem var(--body);
   padding: 8px 6px;
   border-radius: 9px;
   cursor: pointer;
@@ -546,10 +606,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font:
-    600 0.9rem 'Inter',
-    system-ui,
-    sans-serif;
+  font: 600 0.9rem var(--body);
   padding: 9px 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -748,9 +805,11 @@ textarea {
 }
 .node {
   counter-increment: step;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 34px;
+  height: 42px;
+  margin-inline: 3px;
+  /* A painted trail blaze, not a circle. */
+  border-radius: 5px 5px 4px 6px / 6px 4px 6px 5px;
   display: grid;
   place-items: center;
   font: 700 0.95rem var(--display);
@@ -796,7 +855,7 @@ textarea {
   content: '';
   position: absolute;
   inset: -2px;
-  border-radius: 50%;
+  border-radius: inherit;
   border: 2px solid var(--trail);
   animation: halo 2s ease-out infinite;
 }
