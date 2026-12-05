@@ -1128,6 +1128,140 @@ textarea {
   font-size: 1.05rem;
   max-width: 70ch;
 }
+/* Coach chat */
+.chat-box {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--agent-soft);
+  border: 1px solid color-mix(in srgb, var(--agent) 25%, transparent);
+}
+.chat-box h3 {
+  margin-top: 0;
+}
+.chat-box > p {
+  margin: 4px 0 12px;
+  font-size: 0.92rem;
+}
+.chat-log {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.chat-log:empty {
+  display: none;
+}
+.bubble {
+  max-width: min(560px, 88%);
+  padding: 10px 14px;
+  border-radius: 16px;
+  animation: rise 0.3s var(--ease);
+}
+.bubble p {
+  margin: 0;
+}
+.bubble.learner {
+  justify-self: end;
+  background: var(--agent);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+.bubble.coach {
+  justify-self: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+.bubble.pending p::after {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: dots 1.2s steps(4) infinite;
+}
+@keyframes dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+.tool-calls {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.tool-calls li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.tool-calls svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+.tool-calls .ok svg {
+  color: var(--moss);
+}
+.tool-calls .blocked svg {
+  color: var(--danger);
+}
+.tool-calls code {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.chat-src {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.chat-src.fallback {
+  color: var(--amber);
+}
+.chat-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.chat-suggest button {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--agent) 35%, transparent);
+  background: var(--bg);
+  color: var(--agent);
+  cursor: pointer;
+}
+.chat-suggest button:hover {
+  background: var(--agent-soft);
+}
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+.chat-form input {
+  flex: 1;
+}
+
 .debate-box {
   margin-top: 28px;
   padding: 20px;

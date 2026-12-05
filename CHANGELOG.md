@@ -25,3 +25,5 @@ All notable changes to this project are documented here. The format follows
 - README section on what each LLM call does, its variables and what happens without a key.
 - Agent monitor: live list of LLM calls with retries, fallbacks and circuit breaker state at
   `GET /api/agent/calls`, plus a `chaos` fault mode that fails 40% of attempts (D14).
+- Coach chat with guarded tools: report progress or ask for changes in plain words; every tool
+  call is checked against the plan's rules before it runs (D14).

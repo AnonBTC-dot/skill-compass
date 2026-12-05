@@ -261,6 +261,27 @@
           </header>
           <div id="coach-result"></div>
 
+          <div class="chat-box">
+            <h3>Talk to your coach</h3>
+            <p class="muted">
+              Tell it what you finished, skipped or want to change. It updates your plan through
+              checked tools, and the plan's rules have the last word.
+            </p>
+            <ol id="chat-log" class="chat-log" aria-live="polite"></ol>
+            <div id="chat-suggest" class="chat-suggest"></div>
+            <form id="chat-form" class="chat-form">
+              <label class="sr-only" for="chat-input">Message to your coach</label>
+              <input
+                id="chat-input"
+                placeholder="I finished JavaScript and only have 30 minutes a day"
+                maxlength="2000"
+                autocomplete="off"
+                required
+              />
+              <button class="btn agent">Send</button>
+            </form>
+          </div>
+
           <div class="debate-box">
             <h3>Disagree with the order? Argue with the agent.</h3>
             <form id="debate" class="debate">

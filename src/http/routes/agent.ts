@@ -4,7 +4,9 @@ import { z } from 'zod';
 import type { AgentService } from '../../application/agent/agent-service.js';
 import { FAULT_MODES, LLM_FAILURE_KINDS, type FaultMode } from '../../application/agent/llm.js';
 import type { ResilientLlm } from '../../application/agent/resilient-llm.js';
-import { ErrorDto, IdParams } from '../schemas.js';
+import type { GapContext } from '../../domain/gap-analysis.js';
+import { presentLearner } from '../presenters.js';
+import { ErrorDto, IdParams, LearnerDto, StepStatusSchema } from '../schemas.js';
 
 const FaultHeader = z.object({
   'x-llm-fault': z
@@ -25,6 +27,19 @@ const CallFacts = z.object({
 const CallDto = z.discriminatedUnion('source', [
   CallFacts.extend({ source: z.literal('llm') }),
   CallFacts.extend({ source: z.literal('fallback'), reason: FailureKind }),
+]);
+
+const Checked = { applied: z.boolean(), note: z.string() };
+const ChatActionDto = z.discriminatedUnion('tool', [
+  z.object({
+    tool: z.literal('set_status'),
+    stepId: z.string(),
+    status: StepStatusSchema,
+    ...Checked,
+  }),
+  z.object({ tool: z.literal('move_before'), stepId: z.string(), before: z.string(), ...Checked }),
+  z.object({ tool: z.literal('set_minutes'), minutesPerDay: z.number(), ...Checked }),
+  z.object({ tool: z.literal('open_study'), stepId: z.string(), ...Checked }),
 ]);
 
 const AgentMeta = z.discriminatedUnion('source', [
@@ -55,6 +70,7 @@ const Advice = z.object({
 
 export interface AgentRoutesOptions {
   readonly agent: AgentService;
+  readonly catalog: GapContext;
   readonly llm: ResilientLlm;
   readonly model: string;
   readonly allowFaultHeader: boolean;
@@ -62,7 +78,7 @@ export interface AgentRoutesOptions {
 
 export const agentRoutes: FastifyPluginAsyncZod<AgentRoutesOptions> = (
   app,
-  { agent, llm, model, allowFaultHeader },
+  { agent, catalog, llm, model, allowFaultHeader },
 ) => {
   const fault = (headers: z.infer<typeof FaultHeader>): FaultMode | undefined =>
     allowFaultHeader ? headers['x-llm-fault'] : undefined;
@@ -203,6 +219,51 @@ export const agentRoutes: FastifyPluginAsyncZod<AgentRoutesOptions> = (
       },
     },
     (request) => agent.study(request.params.id, request.params.stepId, fault(request.headers)),
+  );
+
+  app.post(
+    '/learners/:id/chat',
+    {
+      schema: {
+        tags: ['agent'],
+        summary:
+          'Chat with the coach; it can finish, skip or move steps and change daily time through guarded tools',
+        headers: FaultHeader,
+        params: IdParams,
+        body: z.object({
+          message: z.string().trim().min(1).max(2000),
+          history: z
+            .array(
+              z.object({
+                role: z.enum(['learner', 'coach']),
+                text: z.string().max(2000),
+              }),
+            )
+            .max(10)
+            .default([])
+            .describe('The last few turns, oldest first'),
+        }),
+        response: {
+          200: withMeta(
+            z.object({
+              reply: z.string(),
+              actions: z.array(ChatActionDto).readonly(),
+              learner: LearnerDto,
+            }),
+          ),
+          ...errors,
+        },
+      },
+    },
+    async (request) => {
+      const { id } = request.params;
+      const { message, history } = request.body;
+      const outcome = await agent.chat(id, message, history, fault(request.headers));
+      return {
+        ...outcome,
+        value: { ...outcome.value, learner: presentLearner(outcome.value.learner, catalog) },
+      };
+    },
   );
 
   app.post(

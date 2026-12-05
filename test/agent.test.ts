@@ -226,6 +226,127 @@ describe('agent: order debate', () => {
   });
 });
 
+describe('agent: coach chat', () => {
+  interface ChatBody {
+    value: {
+      reply: string;
+      actions: { tool: string; applied: boolean; note: string }[];
+      learner: { path: { steps: { id: string; status: string }[] } };
+    };
+    meta: { source: string };
+  }
+  const chat = (
+    app: Awaited<ReturnType<typeof setup>>['app'],
+    learnerId: string,
+    message: string,
+  ) =>
+    app.inject({
+      method: 'POST',
+      url: `/api/learners/${learnerId}/chat`,
+      payload: { message, history: [{ role: 'coach', text: 'How is it going?' }] },
+    });
+
+  it('applies the tool calls the LLM proposes and returns the updated learner', async () => {
+    const { app, llm, learner, id } = await setup();
+    llm.enqueue({
+      value: {
+        reply: 'Nice work on JavaScript!',
+        actions: [
+          { tool: 'set_status', stepId: id('JavaScript'), status: 'done' },
+          { tool: 'set_minutes', minutesPerDay: 45 },
+        ],
+      },
+    });
+    const body = (
+      await chat(app, learner.id, 'Finished JavaScript, and I have 45 min now')
+    ).json<ChatBody>();
+    expect(body.meta.source).toBe('llm');
+    expect(body.value.reply).toBe('Nice work on JavaScript!');
+    expect(body.value.actions).toMatchObject([
+      { tool: 'set_status', applied: true },
+      { tool: 'set_minutes', applied: true },
+    ]);
+    const js = body.value.learner.path.steps.find((s) => s.id === id('JavaScript'));
+    expect(js?.status).toBe('done');
+    expect(llm.requests[0]?.prompt).toContain('How is it going?');
+  });
+
+  it('refuses a move that breaks a prerequisite, whatever the LLM says', async () => {
+    const { app, llm, learner, id } = await setup();
+    llm.enqueue({
+      value: {
+        reply: 'Sure, moved it.',
+        actions: [{ tool: 'move_before', stepId: id('Next.js'), before: id('JavaScript') }],
+      },
+    });
+    const body = (await chat(app, learner.id, 'Next.js before JavaScript')).json<ChatBody>();
+    expect(body.value.actions).toMatchObject([{ tool: 'move_before', applied: false }]);
+    expect(body.value.reply).toContain('However:');
+    expect(body.value.learner.path.steps[0]?.id).toBe(id('JavaScript'));
+  });
+
+  it('understands simple commands without the LLM', async () => {
+    const { app, learner, id } = await setup();
+    const res = await chat(app, learner.id, 'I already know PostgreSQL');
+    const body = res.json<ChatBody>();
+    expect(body.meta.source).toBe('fallback');
+    expect(body.value.actions).toMatchObject([
+      { tool: 'set_status', status: 'skipped', applied: true },
+    ]);
+    expect(body.value.learner.path.steps.find((s) => s.id === id('PostgreSQL'))?.status).toBe(
+      'skipped',
+    );
+  });
+
+  it('explains what it can do when it does not understand', async () => {
+    const { app, learner } = await setup();
+    const body = (await chat(app, learner.id, 'hello')).json<ChatBody>();
+    expect(body.value.actions).toEqual([]);
+    expect(body.value.reply).toContain('Your next step is');
+  });
+
+  it('only changes the status of steps the message names', async () => {
+    const { app, llm, learner, id } = await setup();
+    llm.enqueue({
+      value: {
+        reply: 'Marking things off.',
+        actions: [{ tool: 'set_status', stepId: id('PostgreSQL'), status: 'done' }],
+      },
+    });
+    const body = (await chat(app, learner.id, 'How long is my route?')).json<ChatBody>();
+    expect(body.value.actions).toMatchObject([{ applied: false }]);
+    expect(body.value.actions[0]?.note).toContain('done with PostgreSQL');
+    expect(body.value.learner.path.steps.find((s) => s.id === id('PostgreSQL'))?.status).toBe(
+      'todo',
+    );
+  });
+
+  it('falls back to the parser when the LLM returns garbage', async () => {
+    const { app, learner, id } = await setup();
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/learners/${learner.id}/chat`,
+      headers: { 'x-llm-fault': 'invalid' },
+      payload: { message: 'done with JavaScript' },
+    });
+    const body = res.json<ChatBody>();
+    expect(body.meta).toMatchObject({ source: 'fallback', reason: 'invalid_output' });
+    expect(body.value.learner.path.steps.find((s) => s.id === id('JavaScript'))?.status).toBe(
+      'done',
+    );
+  });
+
+  it('answers 404 for an unknown learner', async () => {
+    const { app } = await setup();
+    expect((await chat(app, 'nobody', 'hello')).statusCode).toBe(404);
+  });
+
+  it('rejects an empty message', async () => {
+    const { app, learner } = await setup();
+    expect((await chat(app, learner.id, '   ')).statusCode).toBe(400);
+  });
+});
+
 describe('agent: status', () => {
   it('reports the model and circuit state', async () => {
     const { app } = await setup();

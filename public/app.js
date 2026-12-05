@@ -55,6 +55,11 @@ const state = {
   /** @type {string | null} Step just marked done, to celebrate it once. */ justDone: null,
   /** @type {string | null} Control inside the study panel to focus once it is redrawn. */ refocus: null,
   studyJustOpened: false,
+  /** @type {{ role: 'learner' | 'coach', text: string }[]} Last turns of the coach chat. */
+  chat: [],
+  /** Bumped when the chat is cleared, so a late reply for an old chat is dropped. */
+  chatGeneration: 0,
+  chatBusy: false,
 };
 
 async function api(path, { method = 'GET', body, agent = false } = /** @type {any} */ ({})) {
@@ -256,6 +261,12 @@ async function showLearner(learner, change) {
   renderProgress(learner, change ?? learner.change);
   drawRouteMap(true);
   renderDebateOptions(learner);
+  if (otherLearner) {
+    state.chat = [];
+    state.chatGeneration += 1;
+    $('#chat-log').replaceChildren();
+  }
+  renderChatSuggestions(learner);
 }
 
 function renderGaps(analysis) {
@@ -695,6 +706,96 @@ async function coach() {
   });
 }
 
+// ---------- Coach chat with guarded tools ----------
+
+const CHAT_HISTORY = 10;
+
+function renderChatSuggestions(learner) {
+  const open = learner.path.steps.filter((s) => s.status === 'todo' || s.status === 'in_progress');
+  const [first, second] = open;
+  const ideas = [
+    ...(first ? [`I finished ${first.skillName}`, `What should I study for ${first.skillName}?`] : []),
+    ...(first && second ? [`I want ${second.skillName} before ${first.skillName}`] : []),
+    'I only have 30 minutes a day',
+  ];
+  $('#chat-suggest').replaceChildren(...ideas.map((text) => el('button', { type: 'button', 'data-say': text }, text)));
+}
+
+function toolLabel(action) {
+  switch (action.tool) {
+    case 'set_status':
+      return `set_status(${action.status})`;
+    case 'move_before':
+      return 'move_before';
+    case 'set_minutes':
+      return `set_minutes(${action.minutesPerDay})`;
+    default:
+      return action.tool;
+  }
+}
+
+function setChatBusy(/** @type {boolean} */ value) {
+  state.chatBusy = value;
+  for (const button of document.querySelectorAll('#chat-form button, #chat-suggest button')) /** @type {HTMLButtonElement} */ (button).disabled = value;
+}
+
+/** @returns {Promise<boolean>} whether the message was sent and answered */
+async function sendChat(/** @type {string} */ text) {
+  const message = text.trim();
+  if (!message || !state.learner || state.chatBusy) return false;
+  const log = $('#chat-log');
+  log.append(el('li', { class: 'bubble learner' }, el('p', {}, message)));
+  const pending = el('li', { class: 'bubble coach pending' }, el('p', {}, 'Thinking'));
+  log.append(pending);
+  log.scrollTop = log.scrollHeight;
+  const learnerId = state.learner.id;
+  const generation = state.chatGeneration;
+  const history = state.chat.slice(-CHAT_HISTORY);
+  setChatBusy(true);
+  try {
+    const { value, meta } = await api(`/api/learners/${encodeURIComponent(learnerId)}/chat`, { method: 'POST', body: { message, history }, agent: true });
+    if (state.chatGeneration !== generation) return false;
+    const calls = value.actions.map((/** @type {any} */ a) =>
+      el('li', { class: a.applied ? 'ok' : 'blocked' }, icon(a.applied ? 'check' : 'x'), el('span', {}, a.note, ' ', el('code', {}, toolLabel(a)))),
+    );
+    pending.replaceWith(
+      el(
+        'li',
+        { class: 'bubble coach' },
+        el('p', {}, value.reply),
+        ...(calls.length ? [el('ul', { class: 'tool-calls' }, ...calls)] : []),
+        el(
+          'span',
+          { class: `chat-src ${meta.source}` },
+          meta.source === 'llm' ? `Claude · ${seconds(meta.latencyMs)}` : `Built-in planner · ${String(meta.reason).replaceAll('_', ' ')}`,
+        ),
+      ),
+    );
+    state.chat.push({ role: 'learner', text: message }, { role: 'coach', text: value.reply });
+    state.chat = state.chat.slice(-CHAT_HISTORY);
+    const applied = value.actions.filter((/** @type {any} */ a) => a.applied);
+    const minutes = applied.find((/** @type {any} */ a) => a.tool === 'set_minutes');
+    if (minutes) /** @type {HTMLInputElement} */ (/** @type {HTMLFormElement} */ ($('#profile-form')).elements.namedItem('minutes')).value = String(minutes.minutesPerDay);
+    if (applied.some((/** @type {any} */ a) => a.tool !== 'open_study')) await showLearner(value.learner);
+    const study = applied.find((/** @type {any} */ a) => a.tool === 'open_study');
+    if (study && state.openStudy !== study.stepId) {
+      toggleStudy(study.stepId);
+      // toggleStudy unfolds the panel two frames later; scroll once it has started.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => document.getElementById(`study-${study.stepId}`)?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' })),
+      );
+    }
+    return true;
+  } catch (error) {
+    pending.remove();
+    alertError(error);
+    return false;
+  } finally {
+    setChatBusy(false);
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
 function renderDebateOptions(learner) {
   const open = learner.path.steps.filter((s) => s.status !== 'done' && s.status !== 'skipped');
   const fill = (select, offset) => {
@@ -945,6 +1046,19 @@ function wireEvents() {
     if (/** @type {KeyboardEvent} */ (event).key === 'Escape') setMonitorOpen(false);
   });
   $('#debate').addEventListener('submit', debate);
+  $('#chat-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = /** @type {HTMLInputElement} */ ($('#chat-input'));
+    const text = input.value;
+    void sendChat(text).then((sent) => {
+      // Keep the text after an error so it can be sent again.
+      if (sent && input.value === text) input.value = '';
+    });
+  });
+  $('#chat-suggest').addEventListener('click', (event) => {
+    const say = /** @type {HTMLElement} */ (event.target).closest('[data-say]')?.getAttribute('data-say');
+    if (say) void sendChat(say);
+  });
   $('#learner-select').addEventListener('change', async (event) => {
     const id = /** @type {HTMLSelectElement} */ (event.target).value;
     if (!id) return location.reload();

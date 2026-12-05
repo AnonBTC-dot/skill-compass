@@ -90,6 +90,7 @@ export async function buildApp(
   await app.register(agentRoutes, {
     prefix: '/api',
     agent: deps.agent,
+    catalog: deps.service.catalog,
     llm: deps.llm,
     model: deps.model,
     allowFaultHeader: deps.allowFaultHeader,

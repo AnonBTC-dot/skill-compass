@@ -24,14 +24,16 @@ Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 ## Core capabilities
 
-| Capability                                                                    | Where                                                               |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Skill profile**: skills with levels 1–5, years of experience, daily time    | `POST /api/learners`, section 1 of the UI                           |
-| **Gap analysis** from `data/skills.json`, with prerequisites and transfer     | `GET /api/learners/:id/gaps`; add or remove skills with `PATCH`     |
-| **Learning path** in dependency order with hours per step                     | returned with every learner, section 3                              |
-| **Progress check**: done, next step, ETA, replanning that keeps your status   | `GET /api/learners/:id/progress`, `PUT …/steps/:stepId`             |
-| **Agent** (Claude): job posting to goal, step coach, argue about the order    | `/api/agent/goal-from-text`, `/api/learners/:id/coach`, `…/debate`  |
-| **What to study** (extension): topics per level, official docs, tick-off list | open a step in the UI, `POST /api/learners/:id/steps/:stepId/study` |
+| Capability                                                                               | Where                                                               |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Skill profile**: skills with levels 1–5, years of experience, daily time               | `POST /api/learners`, section 1 of the UI                           |
+| **Gap analysis** from `data/skills.json`, with prerequisites and transfer                | `GET /api/learners/:id/gaps`; add or remove skills with `PATCH`     |
+| **Learning path** in dependency order with hours per step                                | returned with every learner, section 3                              |
+| **Progress check**: done, next step, ETA, replanning that keeps your status              | `GET /api/learners/:id/progress`, `PUT …/steps/:stepId`             |
+| **Agent** (Claude): job posting to goal, step coach, argue about the order               | `/api/agent/goal-from-text`, `/api/learners/:id/coach`, `…/debate`  |
+| **What to study** (extension): topics per level, official docs, tick-off list            | open a step in the UI, `POST /api/learners/:id/steps/:stepId/study` |
+| **Coach chat** (extension): tell it your progress; it edits the plan via checked tools   | `POST /api/learners/:id/chat`                                       |
+| **Agent monitor** (extension): every LLM call live, retries, circuit breaker, chaos mode | click the status pill, `GET /api/agent/calls`                       |
 
 The agent never breaks the service. Every agent call has a deterministic fallback, a single
 time budget, retries for transient errors and a circuit breaker, and every response says who
@@ -90,12 +92,13 @@ without one, or when Claude fails, a deterministic planner answers and the UI sa
 
 **What each LLM call is for**
 
-| Feature                 | Endpoint                                     | What Claude does                                                               | Without Claude                                                 |
-| ----------------------- | -------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Goal from a job posting | `POST /api/agent/goal-from-text`             | Reads free text and picks goal skills and levels, only from the skill graph    | Keyword and alias matching against the skill graph             |
-| Coach                   | `POST /api/learners/:id/coach`               | Explains every open step for this learner: why, what to reuse, a practice task | Advice built from the plan: prerequisites, transfer, levels    |
-| What to study           | `POST /api/learners/:id/steps/:stepId/study` | Adds an intro, a tip per topic and a tailored project to the curated topics    | The curated topics, docs link and a project sized to the level |
-| Order debate            | `POST /api/learners/:id/debate`              | Argues for or against moving a step; prerequisite rules overrule it in code    | The prerequisite check answers                                 |
+| Feature                 | Endpoint                                     | What Claude does                                                                                                                                                   | Without Claude                                                      |
+| ----------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Goal from a job posting | `POST /api/agent/goal-from-text`             | Reads free text and picks goal skills and levels, only from the skill graph                                                                                        | Keyword and alias matching against the skill graph                  |
+| Coach                   | `POST /api/learners/:id/coach`               | Explains every open step for this learner: why, what to reuse, a practice task                                                                                     | Advice built from the plan: prerequisites, transfer, levels         |
+| What to study           | `POST /api/learners/:id/steps/:stepId/study` | Adds an intro, a tip per topic and a tailored project to the curated topics                                                                                        | The curated topics, docs link and a project sized to the level      |
+| Order debate            | `POST /api/learners/:id/debate`              | Argues for or against moving a step; prerequisite rules overrule it in code                                                                                        | The prerequisite check answers                                      |
+| Coach chat              | `POST /api/learners/:id/chat`                | Answers and proposes tool calls (finish, skip, start or move a step, daily time, open a study plan); code checks each one and only touches steps the message names | A keyword parser (English and Spanish) proposes the same tool calls |
 
 **Variables** (copy `.env.example` to `.env`; all optional)
 

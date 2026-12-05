@@ -17,6 +17,11 @@ export class ScriptedLlm implements LlmClient {
     this.#script = script;
   }
 
+  /** Adds answers after construction, e.g. once ids created by the test are known. */
+  enqueue(...steps: Step[]): void {
+    this.#script.push(...steps);
+  }
+
   async generate<T>(request: LlmRequest<T>, { signal }: LlmCallOptions): Promise<T> {
     this.requests.push(request);
     const step = this.#script.shift() ?? { error: new Error('script exhausted') };
