@@ -211,11 +211,12 @@ function renderPath(learner) {
       const meta = el('div', { class: 'meta' }, `level ${step.fromLevel} → ${step.toLevel}`, ` · ${step.estimatedHours}h`);
       if (step.reason === 'prerequisite') meta.append(el('span', { class: 'badge' }, 'prerequisite'));
       if (step.transferFrom) meta.append(el('span', { class: 'badge transfer' }, `you know ${step.transferFrom}`));
-      if (step.status !== 'todo') meta.append(el('span', { class: 'badge' }, step.status.replace('_', ' ')));
+      const badges = { in_progress: '▶ in progress', done: '✓ done', skipped: 'skipped' };
+      if (step.status !== 'todo') meta.append(el('span', { class: `badge status-${step.status}` }, badges[step.status]));
       const buttons = el('div', { class: 'buttons' });
       const actions = step.status === 'done' || step.status === 'skipped'
         ? [['todo', '↺ Undo']]
-        : [step.status === 'in_progress' ? null : ['in_progress', '▶ Start'], ['done', '✓ Done'], ['skipped', 'Skip']].filter(Boolean);
+        : [step.status === 'in_progress' ? ['todo', '⏸ Pause'] : ['in_progress', '▶ Start'], ['done', '✓ Done'], ['skipped', 'Skip']];
       for (const [status, label] of /** @type {[string,string][]} */ (actions)) {
         const b = el('button', {}, label);
         b.addEventListener('click', () => setStatus(step.id, status));
@@ -232,7 +233,9 @@ function renderProgress(learner, change) {
   $('#progress-bar').style.width = `${p.percent}%`;
   $('#progress-text').textContent = `${p.completedSteps} of ${p.totalSteps} steps done (${p.percent}%) · ${p.hoursRemaining}h left · about ${p.etaDays} days at ${learner.minutesPerDay} min/day`;
   $('#next-step').replaceChildren(
-    p.next ? el('span', {}, 'Next up: ', el('strong', {}, p.next.skillName), ` (${p.next.estimatedHours}h)`) : el('strong', {}, '🎉 Path complete!'),
+    p.next
+      ? el('span', {}, p.next.status === 'in_progress' ? '▶ Working on: ' : 'Next up: ', el('strong', {}, p.next.skillName), ` (${p.next.estimatedHours}h)`)
+      : el('strong', {}, '🎉 Path complete!'),
   );
   const box = $('#replan');
   if (change && (change.added.length || change.removed.length)) {

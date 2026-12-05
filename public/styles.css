@@ -278,14 +278,21 @@ button:disabled {
 .step.done .name {
   text-decoration: line-through;
 }
-.step.in_progress {
-  border-color: var(--warn);
-}
 .step.next {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent) inset;
 }
+.step.in_progress {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 1px var(--warn) inset;
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
 .step .name {
+  font-weight: 600;
+}
+.badge.status-in_progress {
+  color: var(--warn);
+  border-color: var(--warn);
   font-weight: 600;
 }
 .step .meta {
