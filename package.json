@@ -66,5 +66,11 @@
     "fastify-type-provider-zod": "^7.0.0",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
+  },
+  "allowScripts": {
+    "better-sqlite3": true,
+    "esbuild": true,
+    "fsevents": true,
+    "lefthook": true
   }
 }
