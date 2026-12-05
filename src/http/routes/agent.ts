@@ -222,6 +222,78 @@ export const agentRoutes: FastifyPluginAsyncZod<AgentRoutesOptions> = (
   );
 
   app.post(
+    '/learners/:id/steps/:stepId/quiz',
+    {
+      schema: {
+        tags: ['agent'],
+        summary: 'Start a short quiz that verifies a step; the answers stay on the server',
+        headers: FaultHeader,
+        params: IdParams.extend({ stepId: z.string().min(1) }),
+        response: {
+          200: withMeta(
+            z.object({
+              quizId: z.string(),
+              stepId: z.string(),
+              skillName: z.string(),
+              questions: z
+                .array(
+                  z.object({
+                    question: z.string(),
+                    options: z.array(z.string()).readonly(),
+                  }),
+                )
+                .readonly(),
+            }),
+          ),
+          ...errors,
+        },
+      },
+    },
+    (request) => agent.startQuiz(request.params.id, request.params.stepId, fault(request.headers)),
+  );
+
+  app.post(
+    '/learners/:id/quizzes/:quizId',
+    {
+      schema: {
+        tags: ['progress'],
+        summary:
+          'Answer a quiz once; passing two thirds of an LLM-written quiz marks the step done',
+        params: IdParams.extend({ quizId: z.string().min(1) }),
+        body: z.object({
+          answers: z
+            .array(z.number().int().min(0).max(9))
+            .max(10)
+            .describe('Option index per question'),
+        }),
+        response: {
+          200: z.object({
+            score: z.number(),
+            total: z.number(),
+            passed: z.boolean(),
+            source: z.enum(['llm', 'fallback']).describe('Who wrote the quiz'),
+            verified: z.boolean().describe('True when this quiz marked the step done'),
+            results: z
+              .array(z.object({ correct: z.boolean(), answer: z.number(), explain: z.string() }))
+              .readonly(),
+            review: z.array(z.string()).readonly().describe('Topics answered wrong'),
+            learner: LearnerDto,
+          }),
+          ...errors,
+        },
+      },
+    },
+    async (request) => {
+      const result = await agent.answerQuiz(
+        request.params.id,
+        request.params.quizId,
+        request.body.answers,
+      );
+      return { ...result, learner: presentLearner(result.learner, catalog) };
+    },
+  );
+
+  app.post(
     '/learners/:id/chat',
     {
       schema: {

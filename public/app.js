@@ -60,6 +60,8 @@ const state = {
   /** Bumped when the chat is cleared, so a late reply for an old chat is dropped. */
   chatGeneration: 0,
   chatBusy: false,
+  /** @type {{ stepId: string, learnerId: string, sheet: any, meta: any, picks: number[], submitted: number[] | null, result: any } | null} Open quiz, kept across redraws. */
+  quiz: null,
 };
 
 async function api(path, { method = 'GET', body, agent = false } = /** @type {any} */ ({})) {
@@ -636,10 +638,116 @@ function renderStudy(stepId, { value, meta }) {
         { class: 'study-actions' },
         ...(plan.docsUrl ? [el('a', { href: plan.docsUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Official docs ', icon('link'))] : []),
         again,
+        quizButton(stepId),
       ),
+      ...(state.quiz?.stepId === stepId && state.quiz.learnerId === state.learner.id ? [renderQuiz(stepId)] : []),
     ),
   );
   if (refocus) /** @type {HTMLElement | null} */ (box.querySelector(`[data-focus="${CSS.escape(refocus)}"]`))?.focus();
+}
+
+// ---------- Quiz: verify a step ----------
+
+function quizButton(/** @type {string} */ stepId) {
+  const button = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn agent small', 'data-focus': `${stepId}:quiz` }, icon('check'), state.quiz?.stepId === stepId ? 'New quiz' : 'Verify with a quiz'));
+  button.addEventListener('click', () =>
+    busy(button, async () => {
+      const learnerId = state.learner.id;
+      const { value, meta } = await api(`/api/learners/${encodeURIComponent(learnerId)}/steps/${encodeURIComponent(stepId)}/quiz`, { method: 'POST', agent: true });
+      if (state.learner?.id !== learnerId) return;
+      state.quiz = { stepId, learnerId, sheet: value, meta, picks: [], submitted: null, result: null };
+      redrawStudy(stepId, `${stepId}:q0:0`);
+    }),
+  );
+  return button;
+}
+
+function redrawStudy(/** @type {string} */ stepId, /** @type {string | null} */ focus = null) {
+  const cached = state.studyCache.get(stepId);
+  if (!cached) return;
+  state.refocus = focus;
+  renderStudy(stepId, cached);
+}
+
+function renderQuiz(/** @type {string} */ stepId) {
+  const quiz = /** @type {NonNullable<typeof state.quiz>} */ (state.quiz);
+  const { sheet, result } = quiz;
+  const locked = quiz.submitted !== null;
+  const graded = quiz.submitted ?? quiz.picks;
+  const questions = sheet.questions.map((/** @type {any} */ q, /** @type {number} */ qi) => {
+    const outcome = result?.results[qi];
+    const options = q.options.map((/** @type {string} */ option, /** @type {number} */ oi) => {
+      const radio = /** @type {HTMLInputElement} */ (el('input', { type: 'radio', name: `quiz-${qi}`, value: String(oi), 'data-focus': `${stepId}:q${qi}:${oi}` }));
+      radio.checked = graded[qi] === oi;
+      radio.disabled = locked;
+      radio.addEventListener('change', () => {
+        quiz.picks[qi] = oi;
+        submit.disabled = sheet.questions.some((/** @type {any} */ _q, /** @type {number} */ i) => quiz.picks[i] === undefined);
+      });
+      const mark = outcome ? (oi === outcome.answer ? 'right' : graded[qi] === oi ? 'wrong' : '') : '';
+      const note = mark === 'right' ? ' (right answer)' : mark === 'wrong' ? ' (your answer)' : '';
+      return el('label', { class: `quiz-option ${mark}` }, radio, el('span', {}, option, ...(mark ? [icon(mark === 'right' ? 'check' : 'x'), el('span', { class: 'sr-only' }, note)] : [])));
+    });
+    return el(
+      'fieldset',
+      { class: 'quiz-q', style: `--i:${qi}` },
+      el('legend', {}, `${qi + 1}. ${q.question}`),
+      ...options,
+      ...(outcome ? [el('p', { class: `quiz-explain ${outcome.correct ? 'right' : 'wrong'}` }, outcome.correct ? 'Right. ' : 'Not quite. ', outcome.explain)] : []),
+    );
+  });
+  const submit = /** @type {HTMLButtonElement} */ (el('button', { class: 'btn primary small', type: 'submit', 'data-focus': `${stepId}:quiz-submit` }, 'Check my answers'));
+  submit.disabled = result !== null || sheet.questions.some((/** @type {any} */ _q, /** @type {number} */ i) => quiz.picks[i] === undefined);
+  const form = el(
+    'form',
+    { class: 'quiz', 'aria-label': `Quiz on ${sheet.skillName}` },
+    el('h4', {}, `Quiz: ${sheet.skillName}`),
+    sourceBanner(quiz.meta),
+    ...questions,
+    result ? quizSummary(result) : submit,
+  );
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void busy(submit, () => answerQuiz(stepId));
+  });
+  return form;
+}
+
+/** Result line; focusable so the redraw can move focus (and screen readers) to it. */
+function quizSummary(/** @type {any} */ result) {
+  const score = `${result.score} of ${result.total} right.`;
+  if (result.passed) {
+    const after = result.verified
+      ? 'Step verified and marked done.'
+      : result.source === 'fallback'
+        ? 'This built-in quiz only checks the topic names, so it does not verify the step. Mark it done yourself when you are ready.'
+        : 'Passed.';
+    return el('div', { class: 'quiz-summary passed', tabindex: '-1', 'data-focus': 'quiz-summary' }, icon('check'), el('span', {}, `${score} ${after}`));
+  }
+  return el('div', { class: 'quiz-summary failed', tabindex: '-1', 'data-focus': 'quiz-summary' }, icon('book'), el('span', {}, `${score} Review: ${result.review.join(', ')}. Then try a new quiz.`));
+}
+
+async function answerQuiz(/** @type {string} */ stepId) {
+  const quiz = state.quiz;
+  if (!quiz || quiz.stepId !== stepId) return;
+  // Grade exactly what was submitted, and lock the choices while the server answers.
+  quiz.submitted = [...quiz.picks];
+  for (const radio of document.querySelectorAll(`#study-${CSS.escape(stepId)} .quiz input`)) /** @type {HTMLInputElement} */ (radio).disabled = true;
+  try {
+    const result = await api(`/api/learners/${encodeURIComponent(quiz.learnerId)}/quizzes/${encodeURIComponent(quiz.sheet.quizId)}`, { method: 'POST', body: { answers: quiz.submitted } });
+    if (state.quiz !== quiz) return;
+    quiz.result = result;
+    if (result.verified) {
+      toast(`${quiz.sheet.skillName} verified by quiz: step done.`);
+      state.justDone = stepId;
+      await showLearner(result.learner).catch(alertError);
+    }
+  } catch (error) {
+    quiz.submitted = null;
+    throw error;
+  } finally {
+    if (state.quiz === quiz) redrawStudy(stepId, quiz.result ? 'quiz-summary' : `${stepId}:quiz-submit`);
+  }
 }
 
 /** Ticks run one at a time: checkboxes are disabled until the server has answered. */

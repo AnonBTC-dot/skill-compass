@@ -12,6 +12,7 @@ import { InvalidInputError } from '../errors.js';
 import type { LearnerService } from '../learner-service.js';
 import type { FaultMode } from './llm.js';
 import { CoachChat, type ChatReply, type ChatTurn } from './coach-chat.js';
+import { StepQuiz, type QuizResult, type QuizSheet } from './step-quiz.js';
 import { describeLearner, escapeTags, nonEmpty, SYSTEM } from './prompts.js';
 import type { AgentOutcome, ResilientLlm } from './resilient-llm.js';
 
@@ -63,11 +64,27 @@ export class AgentService {
   readonly #llm: ResilientLlm;
   readonly #learners: LearnerService;
   readonly #chat: CoachChat;
+  readonly #quiz: StepQuiz;
 
   constructor(deps: { readonly llm: ResilientLlm; readonly learners: LearnerService }) {
     this.#llm = deps.llm;
     this.#learners = deps.learners;
     this.#chat = new CoachChat(deps);
+    this.#quiz = new StepQuiz(deps);
+  }
+
+  /** A short quiz on a step's study topics; the answers stay on the server. */
+  startQuiz(
+    learnerId: string,
+    stepId: string,
+    fault?: FaultMode,
+  ): Promise<AgentOutcome<QuizSheet>> {
+    return this.#quiz.start(learnerId, stepId, fault);
+  }
+
+  /** Grades a quiz; passing marks the step done. */
+  answerQuiz(learnerId: string, quizId: string, answers: readonly number[]): Promise<QuizResult> {
+    return this.#quiz.answer(learnerId, quizId, answers);
   }
 
   /** Coach chat: answers and changes the plan through guarded tools. */

@@ -1128,6 +1128,114 @@ textarea {
   font-size: 1.05rem;
   max-width: 70ch;
 }
+/* Quiz */
+.quiz {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  gap: 12px;
+}
+.quiz h4 {
+  margin: 0;
+}
+.quiz-q {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+  animation: rise 0.35s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.quiz-q legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+.quiz-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.quiz-option input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--agent);
+}
+.quiz-option > span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quiz-option svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.quiz-option.right svg {
+  color: var(--moss);
+}
+.quiz-option.wrong svg {
+  color: var(--danger);
+}
+.quiz-summary:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.quiz-option:hover {
+  background: var(--surface-2);
+}
+.quiz-option.right {
+  background: var(--moss-soft);
+}
+.quiz-option.wrong {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.quiz-explain {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+}
+.quiz-explain.right {
+  color: var(--moss);
+}
+.quiz-explain.wrong {
+  color: var(--danger);
+}
+.quiz-summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  animation: rise 0.35s var(--ease);
+}
+.quiz-summary svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.quiz-summary.passed {
+  background: var(--moss-soft);
+  color: var(--moss);
+}
+.quiz-summary.failed {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.quiz .btn {
+  justify-self: start;
+}
+
 /* Coach chat */
 .chat-box {
   margin-top: 28px;
