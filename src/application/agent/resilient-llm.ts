@@ -55,6 +55,44 @@ export interface RunOptions<T> {
   readonly accept?: (value: T) => string | undefined;
 }
 
+interface CallFacts {
+  readonly task: string;
+  /** Epoch milliseconds when the call started. */
+  readonly at: number;
+  /** LLM attempts made; 0 when the open circuit skipped the call. */
+  readonly attempts: number;
+  readonly latencyMs: number;
+  /** The failure of each attempt that failed, in order. */
+  readonly failures: readonly LlmFailureKind[];
+}
+
+type CallOutcome =
+  | { readonly source: 'llm' }
+  | {
+      readonly source: 'fallback';
+      /** Why the fallback answered; can differ from the last attempt's failure. */
+      readonly reason: LlmFailureKind;
+    };
+
+/** One finished agent call, as the live monitor shows it. */
+export type CallRecord = { readonly seq: number } & CallFacts & CallOutcome;
+
+export interface LlmHealth {
+  readonly circuit: 'closed' | 'open';
+  /** Milliseconds until an open circuit lets calls through again; 0 when closed. */
+  readonly reopensInMs: number;
+  readonly consecutiveFailures: number;
+  readonly threshold: number;
+  readonly totals: { readonly llm: number; readonly fallback: number };
+}
+
+export interface ResilienceDeps {
+  readonly now?: () => number;
+  readonly log?: Logger;
+  /** How many recent calls the journal keeps. */
+  readonly journalSize?: number;
+}
+
 export interface Logger {
   warn(obj: object, msg: string): void;
   info(obj: object, msg: string): void;
@@ -70,22 +108,50 @@ export class ResilientLlm {
   readonly #options: ResilienceOptions;
   readonly #now: () => number;
   readonly #log: Logger | undefined;
+  readonly #journalSize: number;
+  readonly #journal: CallRecord[] = [];
+  readonly #totals = { llm: 0, fallback: 0 };
+  #seq = 0;
   #consecutiveFailures = 0;
   #openUntil = 0;
 
   constructor(
     client: LlmClient,
     options: Partial<ResilienceOptions> = {},
-    deps: { readonly now?: () => number; readonly log?: Logger } = {},
+    deps: ResilienceDeps = {},
   ) {
     this.#client = client;
     this.#options = { ...DEFAULT_RESILIENCE, ...options };
     this.#now = deps.now ?? Date.now;
     this.#log = deps.log;
+    this.#journalSize = Math.max(1, deps.journalSize ?? 50);
   }
 
   get circuitOpen(): boolean {
     return this.#now() < this.#openUntil;
+  }
+
+  /** Recent calls, oldest first; with `after`, only calls newer than that sequence number. */
+  recentCalls(after = 0): readonly CallRecord[] {
+    return this.#journal.filter((call) => call.seq > after);
+  }
+
+  health(): LlmHealth {
+    const reopensInMs = Math.max(0, this.#openUntil - this.#now());
+    return {
+      circuit: reopensInMs > 0 ? 'open' : 'closed',
+      reopensInMs,
+      consecutiveFailures: this.#consecutiveFailures,
+      threshold: this.#options.failureThreshold,
+      totals: { ...this.#totals },
+    };
+  }
+
+  #record(call: CallFacts & CallOutcome): void {
+    this.#seq++;
+    this.#totals[call.source]++;
+    this.#journal.push({ seq: this.#seq, ...call });
+    if (this.#journal.length > this.#journalSize) this.#journal.shift();
   }
 
   /**
@@ -99,7 +165,17 @@ export class ResilientLlm {
   ): Promise<AgentOutcome<T>> {
     const started = this.#now();
     const elapsed = (): number => this.#now() - started;
+    const failures: LlmFailureKind[] = [];
     const fail = (error: LlmError, attempts: number): AgentOutcome<T> => {
+      this.#record({
+        task: request.task,
+        at: started,
+        source: 'fallback',
+        reason: error.kind,
+        attempts,
+        latencyMs: elapsed(),
+        failures: [...failures],
+      });
       this.#log?.warn(
         { task: request.task, reason: error.kind, attempts, err: error.message },
         'LLM call failed, using deterministic fallback',
@@ -136,6 +212,14 @@ export class ResilientLlm {
         const problem = accept?.(value);
         if (problem !== undefined) throw new LlmError('invalid_output', problem);
         this.#consecutiveFailures = 0;
+        this.#record({
+          task: request.task,
+          at: started,
+          source: 'llm',
+          attempts,
+          latencyMs: elapsed(),
+          failures: [...failures],
+        });
         this.#log?.info(
           { task: request.task, attempts, latencyMs: elapsed() },
           'LLM call succeeded',
@@ -146,6 +230,7 @@ export class ResilientLlm {
         };
       } catch (caught) {
         const error = toLlmError(caught, budget);
+        failures.push(error.kind);
         const lastAttempt = attempts >= this.#options.maxAttempts || budget.aborted;
         if (!error.retryable || lastAttempt) {
           if (SERVICE_FAILURES.has(error.kind)) this.#recordFailure();

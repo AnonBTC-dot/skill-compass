@@ -2,16 +2,30 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
 import type { AgentService } from '../../application/agent/agent-service.js';
-import type { FaultMode } from '../../application/agent/llm.js';
+import { FAULT_MODES, LLM_FAILURE_KINDS, type FaultMode } from '../../application/agent/llm.js';
 import type { ResilientLlm } from '../../application/agent/resilient-llm.js';
 import { ErrorDto, IdParams } from '../schemas.js';
 
 const FaultHeader = z.object({
   'x-llm-fault': z
-    .enum(['none', 'timeout', 'error', 'invalid', 'refusal', 'slow'])
+    .enum(FAULT_MODES)
     .exactOptional()
     .describe('Demo switch: simulate an LLM failure for this request'),
 });
+
+const FailureKind = z.enum(LLM_FAILURE_KINDS);
+const CallFacts = z.object({
+  seq: z.number(),
+  task: z.string(),
+  at: z.number().describe('Epoch milliseconds when the call started'),
+  attempts: z.number().describe('0 when the open circuit skipped the call'),
+  latencyMs: z.number(),
+  failures: z.array(FailureKind).readonly().describe('Failure of each failed attempt'),
+});
+const CallDto = z.discriminatedUnion('source', [
+  CallFacts.extend({ source: z.literal('llm') }),
+  CallFacts.extend({ source: z.literal('fallback'), reason: FailureKind }),
+]);
 
 const AgentMeta = z.discriminatedUnion('source', [
   z.object({
@@ -71,6 +85,38 @@ export const agentRoutes: FastifyPluginAsyncZod<AgentRoutesOptions> = (
       },
     },
     () => ({ model, circuitOpen: llm.circuitOpen, faultInjection: allowFaultHeader }),
+  );
+
+  app.get(
+    '/agent/calls',
+    {
+      schema: {
+        tags: ['agent'],
+        summary:
+          'Live monitor: recent LLM calls, who answered, retries, and circuit breaker health',
+        querystring: z.object({
+          after: z.coerce
+            .number()
+            .int()
+            .min(0)
+            .default(0)
+            .describe('Only calls with a higher sequence number'),
+        }),
+        response: {
+          200: z.object({
+            health: z.object({
+              circuit: z.enum(['closed', 'open']),
+              reopensInMs: z.number(),
+              consecutiveFailures: z.number(),
+              threshold: z.number(),
+              totals: z.object({ llm: z.number(), fallback: z.number() }),
+            }),
+            calls: z.array(CallDto).readonly(),
+          }),
+        },
+      },
+    },
+    (request) => ({ health: llm.health(), calls: llm.recentCalls(request.query.after) }),
   );
 
   app.post(

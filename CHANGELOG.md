@@ -23,3 +23,5 @@ All notable changes to this project are documented here. The format follows
   from the agent, and topics you can tick off (D12).
 - Redesigned web UI: route map hero, step timeline, light and dark themes, motion (D13).
 - README section on what each LLM call does, its variables and what happens without a key.
+- Agent monitor: live list of LLM calls with retries, fallbacks and circuit breaker state at
+  `GET /api/agent/calls`, plus a `chaos` fault mode that fails 40% of attempts (D14).

@@ -41,9 +41,18 @@
               <option value="invalid">returns garbage</option>
               <option value="refusal">refuses</option>
               <option value="slow">is slow</option>
+              <option value="chaos">chaos (40% fail)</option>
             </select>
           </label>
-          <span id="agent-status" class="status-pill"><i></i><span></span></span>
+          <button
+            id="agent-status"
+            class="status-pill"
+            type="button"
+            aria-controls="monitor"
+            aria-expanded="false"
+          >
+            <i></i><span></span>
+          </button>
         </div>
       </header>
 
@@ -79,6 +88,60 @@
     </div>
 
     <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <aside id="monitor" class="monitor" aria-labelledby="monitor-title" hidden>
+      <header class="monitor-head">
+        <div>
+          <h2 id="monitor-title">Agent monitor</h2>
+          <p>Every LLM call, live: who answered, retries, and the circuit breaker.</p>
+        </div>
+        <button id="monitor-close" class="btn icon ghost" type="button" aria-label="Close monitor">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </header>
+      <div class="monitor-gauges">
+        <div id="breaker" class="breaker closed">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="16" class="ring-bg" />
+            <circle id="breaker-ring" cx="20" cy="20" r="16" class="ring" pathLength="100" />
+          </svg>
+          <div>
+            <b id="breaker-state">Circuit closed</b>
+            <span id="breaker-detail">Calls go to Claude</span>
+          </div>
+        </div>
+        <dl class="monitor-stats">
+          <div>
+            <dt>Claude</dt>
+            <dd id="mon-llm">0</dd>
+          </div>
+          <div>
+            <dt>Fallback</dt>
+            <dd id="mon-fallback">0</dd>
+          </div>
+          <div>
+            <dt>Success</dt>
+            <dd id="mon-rate">-</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="monitor-actions">
+        <button id="burst" class="btn small" type="button">Send 6 test calls</button>
+        <span class="muted">uses the LLM mode picked above</span>
+      </div>
+      <ol id="calls" class="calls"></ol>
+      <p id="calls-empty" class="muted calls-empty">
+        No agent calls yet. Ask the coach or open a step.
+      </p>
+    </aside>
 
     <main class="layout band-inner">
       <aside class="side">

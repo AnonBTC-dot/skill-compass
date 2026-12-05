@@ -1,16 +1,18 @@
 import type { z } from 'zod';
 
 /** What went wrong with an LLM call, in terms the service can act on. */
-export type LlmFailureKind =
-  | 'not_configured'
-  | 'timeout'
-  | 'unavailable'
-  | 'rate_limited'
-  | 'auth'
-  | 'refused'
-  | 'invalid_output'
-  | 'bad_request'
-  | 'circuit_open';
+export const LLM_FAILURE_KINDS = [
+  'not_configured',
+  'timeout',
+  'unavailable',
+  'rate_limited',
+  'auth',
+  'refused',
+  'invalid_output',
+  'bad_request',
+  'circuit_open',
+] as const;
+export type LlmFailureKind = (typeof LLM_FAILURE_KINDS)[number];
 
 /** Failures that say the LLM service itself is unhealthy, as opposed to this one request. */
 export const SERVICE_FAILURES: ReadonlySet<LlmFailureKind> = new Set([
@@ -55,7 +57,16 @@ export class LlmError extends Error {
 }
 
 /** Simulated failures for demos and tests, selected per request. */
-export type FaultMode = 'none' | 'timeout' | 'error' | 'invalid' | 'refusal' | 'slow';
+export const FAULT_MODES = [
+  'none',
+  'timeout',
+  'error',
+  'invalid',
+  'refusal',
+  'slow',
+  'chaos',
+] as const;
+export type FaultMode = (typeof FAULT_MODES)[number];
 
 export interface LlmRequest<T> {
   /** Short name used in logs, e.g. "goal-from-text". */

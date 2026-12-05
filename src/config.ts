@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { FAULT_MODES } from './application/agent/llm.js';
+
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('127.0.0.1'),
@@ -13,7 +15,7 @@ const EnvSchema = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(20_000),
   /** Lets requests simulate LLM failures with the x-llm-fault header (demos and tests). */
   ALLOW_FAULT_HEADER: z.stringbool().optional(),
-  LLM_FAULT: z.enum(['none', 'timeout', 'error', 'invalid', 'refusal', 'slow']).default('none'),
+  LLM_FAULT: z.enum(FAULT_MODES).default('none'),
 });
 
 export type Config = Omit<z.infer<typeof EnvSchema>, 'ALLOW_FAULT_HEADER'> & {

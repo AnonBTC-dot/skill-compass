@@ -10,13 +10,13 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 
 ## About your build
 
-|                                 |                                                     |
-| ------------------------------- | --------------------------------------------------- |
-| Stack you built in              | TypeScript (Node.js 22 LTS)                         |
-| Interface (API, CLI, UI, other) | REST API (OpenAPI docs) + small web UI for the demo |
-| Coding agent(s) and model(s)    | Claude Code (Claude Opus 5.5)                       |
-| LLM used in the agent feature   | Claude via the official Anthropic TypeScript SDK    |
-| Extensions built, if any        | What to study per step (D12)                        |
+|                                 |                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| Stack you built in              | TypeScript (Node.js 22 LTS)                                                          |
+| Interface (API, CLI, UI, other) | REST API (OpenAPI docs) + small web UI for the demo                                  |
+| Coding agent(s) and model(s)    | Claude Code (Claude Opus 5.5)                                                        |
+| LLM used in the agent feature   | Claude via the official Anthropic TypeScript SDK                                     |
+| Extensions built, if any        | What to study (D12); live agent monitor, chaos mode, coach chat, quiz, exports (D14) |
 
 ## Decisions
 
@@ -174,6 +174,18 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** a component library would add React and a build only to restyle a small page; the design system ideas (tokens, states, motion rules) carry over without the dependency. Trade-off: the fonts load from Google Fonts, with system fallbacks when offline.
 - **Agent's role:** the agent researched the top UI repos and design-system guidance, wrote the design, then checked it in a headless browser at 1366px and 390px, light and dark. Those screenshots caught oversized icons, overlapping map labels and a progress bar showing before any plan existed.
 - **Commits:** see `git log --grep="Decision: D13"`
+- **Looking back:** _to fill in at the end_
+
+### D14. Show the agent working, and failing, instead of only claiming it
+
+- **When:** day 2
+- **Area:** agent setup, interface, product
+- **Context:** with the core done, I asked what would make the entry stand out. Judges score how the agent handles LLM failure, mostly from a three-minute video, and every entry will claim resilience.
+- **Options considered:** polish only; more planner features; extensions that make the agent's behaviour visible and let a learner act on the plan: a live call monitor with a chaos switch, a coach chat that acts through guarded tools, a quiz to verify a step, Markdown and calendar exports.
+- **Choice:** all four. `ResilientLlm` keeps a journal of recent calls (attempt failures, retries, latency, who answered) and reports breaker health at `GET /api/agent/calls`; the UI's Agent monitor polls it and shows the breaker open and close. A `chaos` fault fails 40% of attempts at random (retries roll again). The chat, quiz and exports follow the same rule: deterministic fallback, `meta.source` on every answer.
+- **Why:** a viewer sees retries, fallbacks and the circuit breaker happen in seconds, which proves D10 better than any description. Trade-off: more surface to test before the deadline.
+- **Agent's role:** the agent proposed the list and I chose all four. The `code-reviewer` subagent found that the monitor went blank after a server restart, that synthetic entries blurred the per-attempt failure list, and that the burst lost its summary when one call failed; all fixed with tests before the commit.
+- **Commits:** see `git log --grep="Decision: D14"`
 - **Looking back:** _to fill in at the end_
 
 ## Anything else

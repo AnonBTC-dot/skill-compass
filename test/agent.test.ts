@@ -237,6 +237,47 @@ describe('agent: status', () => {
   });
 });
 
+describe('agent: live monitor', () => {
+  it('lists recent calls with their outcome and the breaker health', async () => {
+    const { app } = await setup({
+      value: { summary: 'ok', skills: [{ name: 'Node.js', level: 3, why: 'x' }] },
+    });
+    const ask = (fault?: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/agent/goal-from-text',
+        headers: fault === undefined ? {} : { 'x-llm-fault': fault },
+        payload: { text: 'A Node.js backend service' },
+      });
+    await ask();
+    await ask('refusal');
+    const res = await app.inject({ method: 'GET', url: '/api/agent/calls' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({
+      health: { circuit: 'closed', totals: { llm: 1, fallback: 1 } },
+      calls: [
+        { seq: 1, task: 'goal-from-text', source: 'llm', failures: [] },
+        { seq: 2, source: 'fallback', reason: 'refused', failures: ['refused'] },
+      ],
+    });
+    const newer = await app.inject({ method: 'GET', url: '/api/agent/calls?after=1' });
+    expect(newer.json<{ calls: { seq: number }[] }>().calls.map((c) => c.seq)).toEqual([2]);
+  });
+
+  it('accepts chaos as a fault mode and answers whatever the dice say', async () => {
+    const { app } = await setup();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/agent/goal-from-text',
+      headers: { 'x-llm-fault': 'chaos' },
+      payload: { text: 'A Node.js backend service' },
+    });
+    expect(res.statusCode).toBe(200);
+    const calls = await app.inject({ method: 'GET', url: '/api/agent/calls' });
+    expect(calls.json<{ calls: unknown[] }>().calls).toHaveLength(1);
+  });
+});
+
 describe('agent: safety', () => {
   it('ignores the fault header when fault injection is disabled', async () => {
     const llm = new ScriptedLlm({

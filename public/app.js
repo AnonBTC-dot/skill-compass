@@ -64,6 +64,7 @@ async function api(path, { method = 'GET', body, agent = false } = /** @type {an
   if (agent) headers['x-llm-fault'] = /** @type {HTMLSelectElement} */ ($('#fault')).value;
   const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
+  if (agent) void pollMonitor();
   if (!res.ok) throw new Error(data.message ?? `Request failed (${res.status})`);
   return data;
 }
@@ -764,6 +765,147 @@ async function init() {
   ]);
 }
 
+// ---------- Agent monitor: every LLM call, live ----------
+
+const monitor = {
+  lastSeq: 0,
+  /** @type {ReturnType<typeof setInterval> | undefined} */ timer: undefined,
+  polling: false,
+  /** Breaker state seen on the last poll; null right after opening, so no stale toast. */
+  /** @type {string | null} */ circuit: null,
+};
+const TASK_LABELS = /** @type {Record<string, string>} */ ({
+  'goal-from-text': 'Goal from text',
+  coach: 'Coach',
+  study: 'What to study',
+  debate: 'Order debate',
+});
+const MAX_CALL_ROWS = 30;
+
+function setMonitorOpen(/** @type {boolean} */ open) {
+  const panel = $('#monitor');
+  const wasOpen = !panel.hidden;
+  panel.hidden = !open;
+  $('#agent-status').setAttribute('aria-expanded', String(open));
+  clearInterval(monitor.timer);
+  monitor.timer = undefined;
+  if (!open) {
+    if (wasOpen && panel.contains(document.activeElement)) $('#agent-status').focus();
+    return;
+  }
+  if (!wasOpen) {
+    monitor.circuit = null;
+    $('#monitor-close').focus();
+  }
+  void pollMonitor();
+  monitor.timer = setInterval(() => void pollMonitor(), 1500);
+}
+
+async function pollMonitor() {
+  if ($('#monitor').hidden || monitor.polling) return;
+  monitor.polling = true;
+  try {
+    const { health, calls } = await api(`/api/agent/calls?after=${monitor.lastSeq}`);
+    if ($('#monitor').hidden) return;
+    const list = $('#calls');
+    // The server restarted (its counter went back): start the list over.
+    if (health.totals.llm + health.totals.fallback < monitor.lastSeq) {
+      list.replaceChildren();
+      monitor.lastSeq = 0;
+      return;
+    }
+    renderHealth(health);
+    for (const call of calls) {
+      list.prepend(callRow(call));
+      monitor.lastSeq = Math.max(monitor.lastSeq, call.seq);
+    }
+    while (list.children.length > MAX_CALL_ROWS) list.lastElementChild?.remove();
+    $('#calls-empty').classList.toggle('hidden', list.children.length > 0);
+  } catch {
+    // The monitor is a side view: a failed poll just waits for the next tick.
+  } finally {
+    monitor.polling = false;
+  }
+}
+
+function renderHealth(health) {
+  const { circuit, reopensInMs, consecutiveFailures, threshold, totals } = health;
+  const box = $('#breaker');
+  const warn = circuit === 'closed' && consecutiveFailures > 0;
+  if (circuit === 'open' && monitor.circuit === 'closed') toast('Circuit breaker opened: the built-in planner answers until Claude recovers.', 'error');
+  if (circuit === 'closed' && monitor.circuit === 'open') toast('Circuit breaker closed: calls go to Claude again.');
+  monitor.circuit = circuit;
+  box.className = `breaker ${circuit === 'open' ? 'open' : warn ? 'warn' : 'closed'}`;
+  $('#breaker-state').textContent = circuit === 'open' ? 'Circuit open' : 'Circuit closed';
+  $('#breaker-detail').textContent =
+    circuit === 'open'
+      ? `Skipping Claude, retry in ${Math.ceil(reopensInMs / 1000)}s`
+      : warn
+        ? `${consecutiveFailures} of ${threshold} failures before it opens`
+        : 'Calls go to Claude';
+  const filled = circuit === 'open' ? 1 : consecutiveFailures / threshold;
+  $('#breaker-ring').setAttribute('stroke-dashoffset', String(100 - Math.round(filled * 100)));
+  $('#mon-llm').textContent = String(totals.llm);
+  $('#mon-fallback').textContent = String(totals.fallback);
+  const all = totals.llm + totals.fallback;
+  $('#mon-rate').textContent = all === 0 ? '-' : `${Math.round((totals.llm / all) * 100)}%`;
+}
+
+function callRow(call) {
+  const label = TASK_LABELS[call.task] ?? call.task;
+  const skipped = call.attempts === 0;
+  const trail = el('div', { class: 'trail' });
+  call.failures.forEach((/** @type {string} */ kind, /** @type {number} */ i) => {
+    if (i > 0) trail.append('→');
+    trail.append(el('span', { class: 'chip-fail' }, kind.replaceAll('_', ' ')));
+  });
+  if (call.source === 'fallback' && call.failures.at(-1) !== call.reason) {
+    if (call.failures.length > 0) trail.append('→');
+    trail.append(el('span', { class: 'chip-fail' }, call.reason.replaceAll('_', ' ')));
+  }
+  if (trail.childNodes.length > 0) trail.append('→');
+  trail.append(call.source === 'llm' ? el('span', { class: 'chip-ok' }, 'Claude answered') : el('span', { class: 'chip-fb' }, 'built-in planner'));
+  trail.append(skipped ? ' · not called' : ` · ${call.attempts} attempt${call.attempts === 1 ? '' : 's'}`);
+  const when = new Date(call.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return el(
+    'li',
+    { class: `call ${call.source}${skipped ? ' skipped' : ''}`, title: `#${call.seq} at ${when}` },
+    el('i', { 'aria-hidden': 'true' }),
+    el('b', {}, label),
+    el('time', {}, seconds(call.latencyMs)),
+    trail,
+  );
+}
+
+const BURST_TEXTS = [
+  'Backend role building REST APIs with Node.js, TypeScript and PostgreSQL.',
+  'Frontend job: React, Next.js and Tailwind CSS for a design system.',
+  'Data engineer: Python, Airflow and SQL pipelines on AWS.',
+  'Platform team: Docker, Kubernetes and Terraform on Google Cloud.',
+  'Mobile developer shipping React Native apps with GraphQL.',
+  'Machine learning engineer: Python, PyTorch and MLOps.',
+];
+
+/** Fires a few small calls two at a time, so the monitor shows retries and the breaker live. */
+async function burst() {
+  setMonitorOpen(true);
+  const queue = [...BURST_TEXTS];
+  const tally = { llm: 0, fallback: 0, errors: 0 };
+  const worker = async () => {
+    for (let text = queue.shift(); text !== undefined; text = queue.shift()) {
+      try {
+        const { meta } = await api('/api/agent/goal-from-text', { method: 'POST', body: { text }, agent: true });
+        tally[meta.source === 'llm' ? 'llm' : 'fallback']++;
+      } catch {
+        tally.errors++;
+      }
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  const failed = tally.errors === 0 ? 'None failed for the user.' : `${tally.errors} failed.`;
+  toast(`${BURST_TEXTS.length} calls done: ${tally.llm} by Claude, ${tally.fallback} by the built-in planner. ${failed}`, tally.errors === 0 ? 'info' : 'error');
+}
+
 function showAgentStatus(status) {
   const pill = $('#agent-status');
   /** @type {HTMLElement} */ (pill.querySelector('span')).textContent = status.model === 'none' ? 'No API key: built-in planner' : `Claude · ${status.model}`;
@@ -796,6 +938,12 @@ function wireEvents() {
     input.value = '';
   });
   $('#coach').addEventListener('click', coach);
+  $('#agent-status').addEventListener('click', () => setMonitorOpen($('#monitor').hidden));
+  $('#monitor-close').addEventListener('click', () => setMonitorOpen(false));
+  $('#burst').addEventListener('click', (event) => busy(/** @type {HTMLButtonElement} */ (event.currentTarget), burst));
+  $('#monitor').addEventListener('keydown', (event) => {
+    if (/** @type {KeyboardEvent} */ (event).key === 'Escape') setMonitorOpen(false);
+  });
   $('#debate').addEventListener('submit', debate);
   $('#learner-select').addEventListener('change', async (event) => {
     const id = /** @type {HTMLSelectElement} */ (event.target).value;

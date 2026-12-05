@@ -58,7 +58,9 @@ describe('FaultInjectingLlmClient', () => {
   });
 
   it('delays and then answers in slow mode', async () => {
-    const client = new FaultInjectingLlmClient(new ScriptedLlm({ value: { ok: true } }), 'none', 5);
+    const client = new FaultInjectingLlmClient(new ScriptedLlm({ value: { ok: true } }), 'none', {
+      slowMs: 5,
+    });
     expect(await client.generate(request, { signal, fault: 'slow' })).toEqual({ ok: true });
   });
 
@@ -67,5 +69,25 @@ describe('FaultInjectingLlmClient', () => {
     await expect(client.generate(request, { signal, fault: 'invalid' })).rejects.toMatchObject({
       kind: 'invalid_output',
     });
+  });
+
+  it('in chaos mode fails some calls at random and passes the rest through', async () => {
+    // Scripted dice: 0.1 < 0.4 fails (then 0.0 picks the first failure), 0.9 passes.
+    const dice = [0.1, 0.0, 0.9];
+    const client = new FaultInjectingLlmClient(new ScriptedLlm({ value: { ok: true } }), 'none', {
+      random: () => dice.shift() ?? 0.99,
+    });
+    await expect(client.generate(request, { signal, fault: 'chaos' })).rejects.toMatchObject({
+      kind: 'unavailable',
+    });
+    expect(await client.generate(request, { signal, fault: 'chaos' })).toEqual({ ok: true });
+  });
+
+  it('never fails in chaos mode at rate 0 and always fails at rate 1', async () => {
+    const inner = new ScriptedLlm({ value: { ok: true } });
+    const calm = new FaultInjectingLlmClient(inner, 'chaos', { chaosRate: 0 });
+    expect(await calm.generate(request, { signal })).toEqual({ ok: true });
+    const wild = new FaultInjectingLlmClient(inner, 'chaos', { chaosRate: 1 });
+    await expect(wild.generate(request, { signal })).rejects.toBeInstanceOf(LlmError);
   });
 });

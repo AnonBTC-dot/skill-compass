@@ -41,9 +41,13 @@ and the UI says the built-in planner answered.
 ### Try the failure modes
 
 Pick a failure in the **LLM** selector at the top of the UI (or send the header
-`x-llm-fault: timeout | error | invalid | refusal | slow`) and ask the coach again. The answer
+`x-llm-fault: timeout | error | invalid | refusal | slow | chaos`) and ask the coach again. The answer
 still arrives, with a banner naming the failure. `LLM_FAULT` does the same for every call.
 For a snappy demo of `timeout`, start with `LLM_TIMEOUT_MS=3000`.
+
+Click the status pill at the top right to open the **Agent monitor**: every LLM call as it
+happens, its failed attempts, who answered, and the circuit breaker opening and closing. Pick
+`chaos (40% fail)` and press **Send 6 test calls** to watch retries and fallbacks live.
 
 ## Run it locally
 
@@ -95,14 +99,14 @@ without one, or when Claude fails, a deterministic planner answers and the UI sa
 
 **Variables** (copy `.env.example` to `.env`; all optional)
 
-| Variable             | Default               | Purpose                                                                            |
-| -------------------- | --------------------- | ---------------------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`  | unset                 | Turns on Claude. Unset means every agent call uses the built-in planner.           |
-| `LLM_MODEL`          | `claude-opus-5-5`     | Model id                                                                           |
-| `LLM_EFFORT`         | `low`                 | `low`, `medium` or `high`                                                          |
-| `LLM_TIMEOUT_MS`     | `20000`               | One time budget for all attempts of a call                                         |
-| `LLM_FAULT`          | `none`                | Simulate a failure on every call: `timeout`, `error`, `invalid`, `refusal`, `slow` |
-| `ALLOW_FAULT_HEADER` | on outside production | Allows the `x-llm-fault` header and the UI's LLM failure selector                  |
+| Variable             | Default               | Purpose                                                                                     |
+| -------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`  | unset                 | Turns on Claude. Unset means every agent call uses the built-in planner.                    |
+| `LLM_MODEL`          | `claude-opus-5-5`     | Model id                                                                                    |
+| `LLM_EFFORT`         | `low`                 | `low`, `medium` or `high`                                                                   |
+| `LLM_TIMEOUT_MS`     | `20000`               | One time budget for all attempts of a call                                                  |
+| `LLM_FAULT`          | `none`                | Simulate a failure on every call: `timeout`, `error`, `invalid`, `refusal`, `slow`, `chaos` |
+| `ALLOW_FAULT_HEADER` | on outside production | Allows the `x-llm-fault` header and the UI's LLM failure selector                           |
 
 **When the key is missing or failing**, nothing crashes and no agent call returns a 500 for it.
 Every agent response carries `meta.source` (`llm` or `fallback`) and, for a fallback, a reason
