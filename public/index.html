@@ -3,161 +3,232 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>skill-compass</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header class="top">
-      <div class="brand">
-        <span class="logo">🧭</span>
-        <div>
-          <h1>skill-compass</h1>
-          <p>From what you know to where you want to go, step by step.</p>
+    <div class="hero">
+      <header class="top band-inner">
+        <a class="brand" href="/" aria-label="skill-compass home">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M16 5 20 16 16 27 12 16Z" fill="currentColor" opacity=".35" />
+            <path d="M16 5 20 16H12Z" fill="var(--trail)" />
+          </svg>
+          <span>skill-compass</span>
+        </a>
+        <div class="top-actions">
+          <label class="field-inline">
+            <span class="sr-only">Open a saved learner</span>
+            <select id="learner-select">
+              <option value="">New learner</option>
+            </select>
+          </label>
+          <label class="field-inline fault" title="Simulate an LLM failure to see the fallback">
+            <span>LLM</span>
+            <select id="fault">
+              <option value="none">healthy</option>
+              <option value="timeout">times out</option>
+              <option value="error">errors (529)</option>
+              <option value="invalid">returns garbage</option>
+              <option value="refusal">refuses</option>
+              <option value="slow">is slow</option>
+            </select>
+          </label>
+          <span id="agent-status" class="status-pill"><i></i><span></span></span>
         </div>
-      </div>
-      <div class="top-actions">
-        <select id="learner-select" aria-label="Open a saved learner">
-          <option value="">New learner…</option>
-        </select>
-        <label class="fault" title="Simulate an LLM failure to see the fallback">
-          LLM
-          <select id="fault">
-            <option value="none">healthy</option>
-            <option value="timeout">times out</option>
-            <option value="error">errors (529)</option>
-            <option value="invalid">returns garbage</option>
-            <option value="refusal">refuses</option>
-            <option value="slow">is slow</option>
-          </select>
-        </label>
-        <span id="agent-status" class="pill"></span>
-      </div>
-    </header>
+      </header>
 
-    <main>
-      <!-- 1. Skill profile -->
-      <section id="profile-card" class="card">
-        <h2><span class="num">1</span> Skill profile</h2>
-        <form id="profile-form">
-          <div class="row">
-            <label>Name <input name="name" required maxlength="100" placeholder="Lea" /></label>
-            <label
-              >Years of experience
-              <input name="years" type="number" min="0" max="60" value="3" required
-            /></label>
-            <label
-              >Minutes per day
-              <input name="minutes" type="number" min="5" max="600" value="20" required
-            /></label>
-          </div>
-
-          <h3>What you know</h3>
-          <div id="skills"></div>
-          <button type="button" id="add-skill" class="ghost">+ Add skill</button>
-
-          <h3>Your goal</h3>
-          <div class="tabs" role="tablist">
-            <button type="button" data-goal="role" class="tab active">A role</button>
-            <button type="button" data-goal="stack" class="tab">A stack</button>
-            <button type="button" data-goal="text" class="tab">A job posting or project ✨</button>
-          </div>
-          <div data-panel="role" class="panel">
-            <select name="role" id="role-select"></select>
-          </div>
-          <div data-panel="stack" class="panel hidden">
-            <div class="row">
-              <input id="stack-input" list="skill-names" placeholder="Pick a skill, e.g. Docker" />
-              <button type="button" id="add-stack-skill" class="ghost">+ Add</button>
+      <section class="hero-body band-inner" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <h1 id="hero-title">Map your route to a new stack</h1>
+          <p id="hero-sub" class="hero-sub">
+            Tell it what you know and where you want to go. You get the missing skills, the order to
+            learn them in, the hours each one takes, and a coach for every step.
+          </p>
+          <dl id="stats" class="stats hidden">
+            <div>
+              <dt>Done</dt>
+              <dd><span id="stat-percent">0</span><small>%</small></dd>
             </div>
-            <div id="stack-chips" class="chips"></div>
+            <div>
+              <dt>Hours left</dt>
+              <dd id="stat-hours">0</dd>
+            </div>
+            <div>
+              <dt>Days to go</dt>
+              <dd id="stat-days">0</dd>
+            </div>
+          </dl>
+          <div id="progress-track" class="progress-track hidden" aria-hidden="true">
+            <div id="progress-bar"></div>
           </div>
-          <div data-panel="text" class="panel hidden">
-            <textarea
-              id="goal-text"
-              rows="5"
-              placeholder="Paste a job posting or describe the project you want to build…"
-            ></textarea>
-            <button type="button" id="extract" class="secondary">
-              ✨ Extract skills with the agent
-            </button>
-            <div id="extract-result"></div>
-          </div>
-
-          <div class="actions">
-            <button type="submit" class="primary" id="save-profile">Build my learning path</button>
-          </div>
-        </form>
-        <datalist id="skill-names"></datalist>
+          <p id="next-step" class="next-step"></p>
+          <p id="replan" class="replan hidden" role="status"></p>
+        </div>
+        <div id="route-map" class="route-map" role="img" aria-label="Your learning route"></div>
       </section>
+    </div>
 
-      <div id="plan" class="hidden">
-        <!-- 4. Progress -->
-        <section class="card progress-card">
-          <h2><span class="num">4</span> Progress</h2>
-          <div class="progress"><div id="progress-bar"></div></div>
-          <div id="progress-text" class="muted"></div>
-          <div id="next-step" class="next"></div>
-          <div id="replan" class="notice hidden"></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <main class="layout band-inner">
+      <aside class="side">
+        <section id="profile-card" class="panel-card" aria-labelledby="profile-title">
+          <header class="card-head">
+            <h2 id="profile-title">Your profile</h2>
+            <p>Skills, levels, experience and goal</p>
+          </header>
+          <form id="profile-form">
+            <div class="grid-3">
+              <label class="field">
+                <span>Name</span>
+                <input name="name" required maxlength="100" placeholder="Lea" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Years coding</span>
+                <input name="years" type="number" min="0" max="60" value="3" required />
+              </label>
+              <label class="field">
+                <span>Minutes a day</span>
+                <input name="minutes" type="number" min="5" max="600" value="20" required />
+              </label>
+            </div>
+
+            <h3>What you know</h3>
+            <div id="skills" class="skill-rows"></div>
+            <button type="button" id="add-skill" class="btn ghost small">+ Add a skill</button>
+
+            <h3>Where you want to go</h3>
+            <div class="segmented" role="group" aria-label="Kind of goal">
+              <button type="button" data-goal="role" class="tab active" aria-pressed="true">
+                A role
+              </button>
+              <button type="button" data-goal="stack" class="tab" aria-pressed="false">
+                A stack
+              </button>
+              <button type="button" data-goal="text" class="tab" aria-pressed="false">
+                A job posting
+              </button>
+            </div>
+            <div data-panel="role" class="goal-panel">
+              <select name="role" id="role-select" aria-label="Role"></select>
+            </div>
+            <div data-panel="stack" class="goal-panel hidden">
+              <div class="input-row">
+                <input
+                  id="stack-input"
+                  list="skill-names"
+                  placeholder="Pick a skill, e.g. Docker"
+                />
+                <button type="button" id="add-stack-skill" class="btn ghost">Add</button>
+              </div>
+              <div id="stack-chips" class="chips"></div>
+            </div>
+            <div data-panel="text" class="goal-panel hidden">
+              <textarea
+                id="goal-text"
+                rows="5"
+                placeholder="Paste a job posting or describe the project you want to build"
+              ></textarea>
+              <button type="button" id="extract" class="btn agent">
+                Extract skills with Claude
+              </button>
+              <div id="extract-result"></div>
+            </div>
+
+            <button type="submit" class="btn primary wide" id="save-profile">
+              Build my learning path
+            </button>
+          </form>
+          <datalist id="skill-names"></datalist>
         </section>
 
-        <div class="grid">
-          <!-- 2. Gap analysis -->
-          <section class="card">
-            <h2><span class="num">2</span> Gap analysis</h2>
-            <p class="muted">Skills missing for your goal, starting from the skill graph.</p>
-            <ul id="gaps" class="list"></ul>
-            <div id="covered" class="muted small"></div>
-            <form id="add-gap" class="inline">
-              <input id="add-gap-input" list="skill-names" placeholder="Add a skill to your goal" />
-              <button class="ghost">Add</button>
-            </form>
-          </section>
+        <section id="gaps-card" class="panel-card hidden" aria-labelledby="gaps-title">
+          <header class="card-head">
+            <h2 id="gaps-title">Skill gaps</h2>
+            <p>Missing for your goal, from the skill graph</p>
+          </header>
+          <ul id="gaps" class="gap-list"></ul>
+          <p id="covered" class="muted small"></p>
+          <form id="add-gap" class="input-row">
+            <input id="add-gap-input" list="skill-names" placeholder="Add a skill to your goal" />
+            <button class="btn ghost">Add</button>
+          </form>
+        </section>
+      </aside>
 
-          <!-- 3. Learning path -->
-          <section class="card">
-            <h2><span class="num">3</span> Learning path</h2>
-            <p id="path-summary" class="muted"></p>
-            <ol id="steps" class="steps"></ol>
-          </section>
-        </div>
+      <div class="main-col">
+        <section id="plan" class="hidden" aria-labelledby="path-title">
+          <header class="section-head">
+            <div>
+              <h2 id="path-title">Your route</h2>
+              <p id="path-summary" class="muted"></p>
+            </div>
+          </header>
+          <ol id="steps" class="route"></ol>
+        </section>
 
-        <!-- 5. Agent -->
-        <section class="card agent-card">
-          <h2>
-            <span class="num">5</span> Your coach
-            <span class="muted small">(Claude, with a built-in fallback)</span>
-          </h2>
-          <div class="agent-actions">
-            <button id="coach" class="secondary">🧠 Coach me through my path</button>
-          </div>
+        <section id="empty" class="empty">
+          <h2>Your route appears here</h2>
+          <p>
+            Fill in your profile and press <strong>Build my learning path</strong>. Every step gets
+            its topics, a link to the official docs and a project to prove it.
+          </p>
+        </section>
+
+        <section id="agent-card" class="agent-area hidden" aria-labelledby="agent-title">
+          <header class="section-head">
+            <div>
+              <h2 id="agent-title">Coach</h2>
+              <p class="muted">
+                Claude reads your path and coaches you. If it fails, the built-in planner answers
+                and says why.
+              </p>
+            </div>
+            <button id="coach" class="btn agent">Coach me through my path</button>
+          </header>
           <div id="coach-result"></div>
 
-          <h3>Disagree with the order? Argue with the agent.</h3>
-          <form id="debate" class="debate">
-            <label
-              >Learn
-              <select id="debate-step"></select
-            ></label>
-            <label
-              >before
-              <select id="debate-before"></select
-            ></label>
-            <input
-              id="debate-argument"
-              placeholder="Because… (e.g. I need it at work next week)"
-              required
-              minlength="3"
-            />
-            <button class="secondary">Argue</button>
-          </form>
-          <div id="debate-result"></div>
+          <div class="debate-box">
+            <h3>Disagree with the order? Argue with the agent.</h3>
+            <form id="debate" class="debate">
+              <label class="field">
+                <span>Learn</span>
+                <select id="debate-step"></select>
+              </label>
+              <label class="field">
+                <span>before</span>
+                <select id="debate-before"></select>
+              </label>
+              <label class="field grow">
+                <span>because</span>
+                <input
+                  id="debate-argument"
+                  placeholder="I need it at work next week"
+                  required
+                  minlength="3"
+                />
+              </label>
+              <button class="btn agent">Argue</button>
+            </form>
+            <div id="debate-result"></div>
+          </div>
         </section>
       </div>
     </main>
 
-    <footer class="muted small">
-      TypeScript · Node.js · Fastify · SQLite · Claude — <a href="/docs">API docs</a>
+    <footer class="foot band-inner">
+      <span>TypeScript, Node.js, Fastify, SQLite and Claude</span>
+      <a href="/docs">API docs</a>
     </footer>
   </body>
 </html>

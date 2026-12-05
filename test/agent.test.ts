@@ -144,6 +144,18 @@ describe('agent: coach', () => {
     });
   });
 
+  it('explains a rejected API key instead of failing', async () => {
+    const { app, learner } = await setup({ error: new LlmError('auth', 'invalid x-api-key') });
+    const res = await app.inject({ method: 'POST', url: `/api/learners/${learner.id}/coach` });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<{ meta: unknown }>().meta).toMatchObject({
+      source: 'fallback',
+      reason: 'auth',
+      detail: 'The LLM credentials were rejected.',
+      attempts: 1,
+    });
+  });
+
   it('answers 404 for an unknown learner', async () => {
     const { app } = await setup();
     expect((await app.inject({ method: 'POST', url: '/api/learners/nope/coach' })).statusCode).toBe(

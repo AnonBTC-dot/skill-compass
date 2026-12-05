@@ -164,6 +164,18 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Commits:** see `git log --grep="Decision: D12"`
 - **Looking back:** _to fill in at the end_
 
+### D13. Redesign the UI as a trail map, still without a build step
+
+- **When:** day 2
+- **Area:** interface
+- **Context:** the user found the first UI ugly. The demo video is judged in seconds, so the page must look finished and make progress obvious.
+- **Options considered:** adopt a component library (shadcn/ui, MUI, daisyUI, the most-starred UI repos); add Tailwind and a bundler; keep plain HTML/CSS/JS and design a proper visual system by hand.
+- **Choice:** plain files, one idea: the learning path as a trail on a topographic map. A forest-green hero draws the route in SVG (stations filled as you go, the current one pulsing, labels that never collide), with progress figures that count up. Below, the steps are a vertical route with numbered nodes, status colours, and a study panel that unfolds. Space Grotesk and Inter, light and dark themes from one set of tokens, line icons instead of emoji, toasts for errors, and every animation turned off under `prefers-reduced-motion`.
+- **Why:** a component library would add React and a build only to restyle a small page; the design system ideas (tokens, states, motion rules) carry over without the dependency. Trade-off: the fonts load from Google Fonts, with system fallbacks when offline.
+- **Agent's role:** the agent researched the top UI repos and design-system guidance, wrote the design, then checked it in a headless browser at 1366px and 390px, light and dark. Those screenshots caught oversized icons, overlapping map labels and a progress bar showing before any plan existed.
+- **Commits:** see `git log --grep="Decision: D13"`
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

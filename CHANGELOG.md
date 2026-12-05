@@ -21,3 +21,5 @@ All notable changes to this project are documented here. The format follows
 - Web UI at `/` that shows all five capabilities and the LLM failure switch (D11).
 - What to study for each step: curated topics and docs for all 100 skills, tips and a project
   from the agent, and topics you can tick off (D12).
+- Redesigned web UI: route map hero, step timeline, light and dark themes, motion (D13).
+- README section on what each LLM call does, its variables and what happens without a key.

@@ -19,6 +19,7 @@ describe('mapSdkError', () => {
     [new SyntaxError('bad json'), 'invalid_output'],
     [new Error('weird'), 'unavailable'],
     [new LlmError('refused', 'no'), 'refused'],
+    [new Anthropic.AuthenticationError(401, undefined, 'invalid x-api-key', new Headers()), 'auth'],
   ])('maps %s to %s', (error, kind) => {
     expect(mapSdkError(error).kind).toBe(kind);
   });

@@ -16,6 +16,7 @@ Built for the Proxify Hackathon 2026, **"Go beyond your stack"**.
 
 - [Core capabilities](#core-capabilities)
 - [Run it locally](#run-it-locally)
+- [The LLM: what it does and how to set it up](#the-llm-what-it-does-and-how-to-set-it-up)
 - [Develop](#develop)
 - [How this was built with agents](#how-this-was-built-with-agents)
 - [Contributing](#contributing)
@@ -77,6 +78,38 @@ With Docker:
 docker build -t skill-compass .
 docker run --rm -p 3000:3000 --env-file .env skill-compass
 ```
+
+## The LLM: what it does and how to set it up
+
+The service runs fully without an API key. A key only lets Claude answer the agent features;
+without one, or when Claude fails, a deterministic planner answers and the UI says so.
+
+**What each LLM call is for**
+
+| Feature                 | Endpoint                                     | What Claude does                                                               | Without Claude                                                 |
+| ----------------------- | -------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Goal from a job posting | `POST /api/agent/goal-from-text`             | Reads free text and picks goal skills and levels, only from the skill graph    | Keyword and alias matching against the skill graph             |
+| Coach                   | `POST /api/learners/:id/coach`               | Explains every open step for this learner: why, what to reuse, a practice task | Advice built from the plan: prerequisites, transfer, levels    |
+| What to study           | `POST /api/learners/:id/steps/:stepId/study` | Adds an intro, a tip per topic and a tailored project to the curated topics    | The curated topics, docs link and a project sized to the level |
+| Order debate            | `POST /api/learners/:id/debate`              | Argues for or against moving a step; prerequisite rules overrule it in code    | The prerequisite check answers                                 |
+
+**Variables** (copy `.env.example` to `.env`; all optional)
+
+| Variable             | Default               | Purpose                                                                            |
+| -------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`  | unset                 | Turns on Claude. Unset means every agent call uses the built-in planner.           |
+| `LLM_MODEL`          | `claude-opus-5-5`     | Model id                                                                           |
+| `LLM_EFFORT`         | `low`                 | `low`, `medium` or `high`                                                          |
+| `LLM_TIMEOUT_MS`     | `20000`               | One time budget for all attempts of a call                                         |
+| `LLM_FAULT`          | `none`                | Simulate a failure on every call: `timeout`, `error`, `invalid`, `refusal`, `slow` |
+| `ALLOW_FAULT_HEADER` | on outside production | Allows the `x-llm-fault` header and the UI's LLM failure selector                  |
+
+**When the key is missing or failing**, nothing crashes and no agent call returns a 500 for it.
+Every agent response carries `meta.source` (`llm` or `fallback`) and, for a fallback, a reason
+and a fixed message, for example `auth: The LLM credentials were rejected.` or
+`not_configured: No LLM is configured, so the built-in planner answered.` The header pill says
+"No API key: built-in planner" when no key is set. After repeated service failures a circuit
+breaker pauses calls for a moment (`circuit_open`) instead of making every request wait.
 
 ## Develop
 
