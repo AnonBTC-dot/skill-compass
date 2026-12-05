@@ -30,7 +30,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** the type checker and linter become guardrails the agent has to satisfy on every change. Trade-off: more friction when writing code, and the newest TS release is skipped for ecosystem compatibility.
 - **Agent's role:** I asked the agent to propose the config and check current package versions; I steered it away from TS 7 after it found the peer-dependency conflict.
 - **Commits:** 3838846
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it. Strict types and lint caught real bugs the agent introduced (optional chains, unsafe casts) before tests ran. Pinning TypeScript ~6.0 was right: typescript-eslint did not support 7 during the build.
 
 ### D2. Fastify + zod in a ports-and-adapters layout
 
@@ -42,7 +42,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** less framework magic than NestJS, which suits a five-day build and makes the domain easy to test without I/O. Trade-off: I wire dependencies by hand instead of using a DI container.
 - **Agent's role:** the agent proposed the layout and wrote the skill-graph module test-first; I asked it to validate the starter-kit JSON at load time (duplicates, dangling parents, cycles) instead of trusting it.
 - **Commits:** 72518a7
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it. Hand-wiring dependencies cost a few lines in `composition.ts` and made every adapter swappable in tests: the fault-injecting and scripted LLM clients drop in without a container.
 
 ### D3. Agent setup: AGENTS.md as the single source, guard-rail hooks, superpowers workflow
 
@@ -54,7 +54,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** rules the agent must follow live in one place, and hooks enforce what prose cannot. Superpowers is widely used and adds discipline (test-first, verification before "done") without bloating context. Trade-off: one more plugin to install.
 - **Agent's role:** the agent researched public configs and drafted these files; I chose to keep the rules short rather than import a large third-party rule set.
 - **Commits:** 9c55bdf
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Mostly right. Short rules plus hooks held up across many sessions; the agent rarely broke a rule twice. What I'd change: the agent setup itself cannot be edited by the agent in some modes, so plan config changes as human steps.
 
 ### D4. Quality gates run in three places: agent hooks, git hooks and CI
 
@@ -66,7 +66,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** problems surface at the cheapest point: the agent sees them on edit, I see them on commit, judges see a green badge. Trade-off: slightly slower commits.
 - **Agent's role:** the agent wrote the workflow, hooks and the commit-message checker with tests; I asked for the trailer check so the work log can't drift from the history.
 - **Commits:** c2f46e6, 3112ec6
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it. Three layers felt redundant on day 1, but each caught something the others missed (a format slip locally, a Node 24 difference in CI). CI stayed green on every push to main.
 
 ### D5. Hooks degrade gracefully when Node.js is missing on the scoring machine
 
@@ -78,7 +78,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** keeps the hooks in the same language as the project while never failing the session. Trade-off: on a machine without Node the secret guard is skipped, so the `permissions.deny` rules in settings remain the backstop.
 - **Agent's role:** I passed on the organisers' answer; the agent wrote the wrapper and tests that run it with Node removed from `PATH`.
 - **Commits:** c662073
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Right call given the organizer's answer that the scoring machine's Node version is unknown. Cheap to build, and covered by tests so it never silently stopped working.
 
 ### D6. Adopt the repository conventions of large open-source TypeScript projects
 
@@ -90,7 +90,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** each file answers a question a reviewer or contributor would otherwise ask, and SHA pinning plus scoped tokens are the supply-chain baseline. Trade-off: more files to keep current for a five-day project; Dependabot handles the action pins.
 - **Agent's role:** I asked the agent to study the most-starred TypeScript repos and audit ours. It proposed the list; I asked it to also settle the open Dependabot PRs (merged the checkout bump, closed the gitleaks and TypeScript 7 ones with reasons).
 - **Commits:** bfe2fb4
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Partly worth it. CodeQL, SHA-pinned actions and Dependabot cost little. Some settings (rulesets, topics) could only be set by hand in the GitHub UI, which I should have planned for from the start.
 
 ### D7. Take feature ideas from similar projects, write all code ourselves
 
@@ -102,7 +102,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** it keeps the code ours and idiomatic and respects licences, and the feature set still comes from proven products. Trade-off: more to build in five days.
 - **Agent's role:** the agent searched GitHub by stars and read the licences. I made the call to re-implement and not reuse code.
 - **Commits:** 28f64a8
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Right. Taking only ideas kept the repo clean of licensing questions, and the ideas (step status, quiz to complete, coach chat) became the strongest extensions.
 
 ### D8. A transparent, deterministic planning model under the LLM
 
@@ -114,7 +114,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** reproducible results, unit tests without mocks, and a fallback that is always there. Trade-off: the hour table is a heuristic, which is why the agent explains and adjusts it instead of replacing it.
 - **Agent's role:** the agent wrote the modules test-first. I chose the numbers to stay conservative and asked that finished work never be lost on replanning.
 - **Commits:** 728e4ac, 7079bbb
-- **Looking back:** _to fill in at the end_
+- **Looking back:** The best decision of the build. A deterministic planner made every feature demoable without a key and gave the agent a solid baseline to improve on, instead of the LLM being the product.
 
 ### D9. SQLite with one validated JSON document per learner
 
@@ -126,7 +126,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** no database to install, mature and synchronous (simple code), and the document matches how the service reads data: always a whole learner. `node:sqlite` still prints experimental warnings on Node 22. Trade-off: no cross-learner queries, which the brief does not need.
 - **Agent's role:** the agent proposed the port and both implementations. The `code-reviewer` subagent found that Fastify's own 400 errors were turned into 500s and that a reorder with duplicate ids was accepted; both were fixed with regression tests before this commit.
 - **Commits:** f3d4811
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Good enough for a demo and very easy to test. With more time I'd add migrations for the document schema; zod parsing on read made schema drift visible instead of silent.
 
 ### D10. The agent can always fail: time budget, retries, circuit breaker and a deterministic twin for every feature
 
@@ -138,7 +138,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** the service stays fully usable with no key, a slow model or garbage output, and the UI can say honestly who answered. Trade-off: fallback answers are plainer than the LLM's.
 - **Agent's role:** the agent built the layers test-first with a scripted fake LLM. The `code-reviewer` subagent found that user-caused failures could open the shared breaker, that the fault header was open to anyone, that the budget relied on the adapter, and that user text could close its prompt tags. All four were fixed with tests.
 - **Commits:** d24c650
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it, and it is what the video shows best. The time budget plus circuit breaker made failures fast and visible; fault injection turned "handles failure" from a claim into something you can click.
 
 ### D11. A no-build web UI served by the same process
 
@@ -150,7 +150,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** no second toolchain, no build step and nothing extra to review; the API stays the product and the page is a thin client. Trade-off: no component tests for the page, so it is verified end to end in a headless browser instead.
 - **Agent's role:** the agent wrote the page and drove it in a headless browser. That run showed a planning bug: a JavaScript developer got no discount for TypeScript, its child skill. The fix (parent transfer) went in under D8. The `code-reviewer` subagent found four UI error-handling bugs, fixed before the commit.
 - **Commits:** see `git log --grep="Decision: D11"`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Right for the deadline. No build step meant zero tooling for the UI and instant reloads; `// @ts-check` caught most of what a bundler would. A larger UI would need components and a build.
 
 ### D12. Curated study topics per skill, personalised by the agent
 
@@ -162,7 +162,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** the checklist stays stable and testable, there are no made-up links, and the agent still personalises the content. If the LLM fails, the plan still works. Trade-off: the 100 guides are hand-written and will need upkeep.
 - **Agent's role:** the agent wrote the guides and the feature test-first. While adding it, a test showed the coach reported `invalid_output` instead of `not_needed` when every step was done; fixed here.
 - **Commits:** see `git log --grep="Decision: D12"`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it. Curated topics with real docs links kept the fallback useful; the agent only reorders and adds tips, so a bad LLM answer can't break the study list.
 
 ### D13. Redesign the UI as a trail map, still without a build step
 
@@ -174,7 +174,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** a component library would add React and a build only to restyle a small page; the design system ideas (tokens, states, motion rules) carry over without the dependency. Trade-off: the fonts load from Google Fonts, with system fallbacks when offline.
 - **Agent's role:** the agent researched the top UI repos and design-system guidance, wrote the design, then checked it in a headless browser at 1366px and 390px, light and dark. Those screenshots caught oversized icons, overlapping map labels and a progress bar showing before any plan existed.
 - **Commits:** see `git log --grep="Decision: D13"`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it for the demo. Applying the frontend-design skill late still paid off: a distinct identity (serif type, trail sign, contour texture) reads better on video than a generic dashboard. I'd start from a design brief next time.
 
 ### D14. Show the agent working, and failing, instead of only claiming it
 
@@ -186,7 +186,7 @@ Each decision has an ID `Dn`, is logged in the same commit as its first code, an
 - **Why:** a viewer sees retries, fallbacks and the circuit breaker happen in seconds, which proves D10 better than any description. Trade-off: more surface to test before the deadline.
 - **Agent's role:** the agent proposed the list and I chose all four. The `code-reviewer` subagent ran on each feature and caught real bugs, all fixed with tests: the monitor went blank after a restart, the fallback chat marked two steps with one status word, and the fallback quiz leaked its answers through each question's topic.
 - **Commits:** see `git log --grep="Decision: D14"`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** Worth it. The monitor and chaos mode make resilience visible in seconds. Guardrails (only an LLM-written quiz can mark a step done, chat actions limited to steps named in the message) kept the agent useful without letting it act on its own.
 
 ## Anything else
 
